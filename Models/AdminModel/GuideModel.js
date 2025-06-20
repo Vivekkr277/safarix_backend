@@ -2,10 +2,15 @@ import { DataTypes } from "sequelize";
 import sequelize from "../../DB_Connection/MySql_Connnet.js";
 
 const Guide = sequelize.define('guides', {
+    guideId: {
+        type: DataTypes.INTEGER,
+        primaryKey: true,
+        autoIncrement: true,
+        allowNull: false,
+    },
     guidename: {
         type: DataTypes.STRING,
-        allowNull: false,
-        comment: "Guide's full name"
+        allowNull: false
     },
     gender: {
         type: DataTypes.STRING,
@@ -13,33 +18,31 @@ const Guide = sequelize.define('guides', {
     },
     email: {
         type: DataTypes.STRING,
-        allowNull: false
+        allowNull: true,
     },
     phonenumber: {
         type: DataTypes.STRING,
-        allowNull: false
+        allowNull: true,
     },
     languagespoken: {
-        type: DataTypes.STRING,
-        allowNull: false,
-        comment: "Comma-separated languages"
+        type: DataTypes.TEXT,
+        allowNull: true
     },
     experience_years: {
         type: DataTypes.INTEGER,
-        allowNull: false,
-        comment: "Experience in years"
+        allowNull: true
     },
     city: {
         type: DataTypes.STRING,
-        allowNull: false
+        allowNull: true
     },
     state: {
         type: DataTypes.STRING,
-        allowNull: false
+        allowNull: true
     },
     country: {
         type: DataTypes.STRING,
-        allowNull: false
+        allowNull: true
     },
     availability: {
         type: DataTypes.BOOLEAN,
@@ -47,15 +50,23 @@ const Guide = sequelize.define('guides', {
         defaultValue: true
     },
     profile_image: {
+        type: DataTypes.TEXT,
+        allowNull: true
+    },
+    canDrive: {
+        type: DataTypes.BOOLEAN,
+        allowNull: false,
+        defaultValue: false
+    },
+    driverLicense: {
         type: DataTypes.STRING,
-        allowNull: true,
+        allowNull: true
     }
-
 }, {
     tableName: 'guides',
-    timestamps: false
+    timestamps: true,
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
 });
-
-
 
 export default Guide;
