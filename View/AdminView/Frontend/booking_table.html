@@ -1,0 +1,67 @@
+{{> adminheader admin=admin}}
+{{> adminsidebar}}
+
+<main id="main" class="main">
+  <div class="pagetitle">
+    <h1>All Bookings</h1>
+  </div>
+
+  <section class="section">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title">Booking Table</h5>
+
+        {{#if bookings.length}}
+        <div class="table-responsive">
+          <table class="table table-bordered table-striped">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Booking ID</th>
+                <th>User ID</th>
+                <th>Service Type</th>
+                <th>Status</th>
+                <th>Total Amount</th>
+                <th>Currency</th>
+                <th>Start Date</th>
+                <th>End Date</th>
+                <th>Created</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{#each bookings}}
+              <tr>
+                <td>{{@index}}</td>
+                <td>{{bookingId}}</td>
+                <td>{{userId}}</td>
+                <td><span class="badge bg-info text-dark">{{serviceType}}</span></td>
+                <td>
+                  {{#if (eq status "confirmed")}}
+                    <span class="badge bg-success">{{status}}</span>
+                  {{else if (eq status "pending")}}
+                    <span class="badge bg-warning text-dark">{{status}}</span>
+                  {{else if (eq status "failed")}}
+                    <span class="badge bg-danger">{{status}}</span>
+                  {{else}}
+                    <span class="badge bg-secondary">{{status}}</span>
+                  {{/if}}
+                </td>
+                <td>₹{{totalAmount}}</td>
+                <td>{{currency}}</td>
+                <td>{{startDateFormatted}}</td>
+                <td>{{endDateFormatted}}</td>
+                <td>{{createdAtFormatted}}</td>
+              </tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </div>
+        {{else}}
+        <div class="alert alert-info">No bookings found.</div>
+        {{/if}}
+      </div>
+    </div>
+  </section>
+</main>
+
+{{> adminfooter}}

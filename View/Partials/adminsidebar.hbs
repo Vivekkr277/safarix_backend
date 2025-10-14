@@ -23,7 +23,7 @@
         </li>
 
         <!-- Cab Management Dropdown -->
-        <li class="nav-item">
+        {{!-- <li class="nav-item">
             <a class="nav-link collapsed" data-bs-toggle="collapse" href="#cab-management" role="button"
                 aria-expanded="false" aria-controls="cab-management">
                 <i class="bi bi-wallet"></i>
@@ -37,10 +37,10 @@
                 <li><a href="/cab/assign/list"><i class="bi bi-circle"></i><span>View Assg. Cab</span></a></li>
 
             </ul>
-        </li>
+        </li> --}}
 
         <!-- Driver Management Dropdown -->
-        <li class="nav-item">
+        {{!-- <li class="nav-item">
             <a class="nav-link collapsed" data-bs-toggle="collapse" href="#drv-management" role="button"
                 aria-expanded="false" aria-controls="cab-management">
                 <i class="bi bi-wallet"></i>
@@ -50,8 +50,10 @@
             <ul id="drv-management" class="nav-content collapse" data-bs-parent="#sidebar-nav">
                 <li><a href="/driver/addform"><i class="bi bi-circle"></i><span>Add Driver</span></a></li>
                 <li><a href="/driver/list"><i class="bi bi-circle"></i><span>View Drivers</span></a></li>
+                <li><a href="/driver/unavailable"><i class="bi bi-circle"></i><span>add Drivers unavailable </span></a>
+                </li>
             </ul>
-        </li>
+        </li> --}}
 
 
         <!-- Guide Management Dropdown -->
@@ -65,13 +67,81 @@
             <ul id="guide-management" class="nav-content collapse" data-bs-parent="#sidebar-nav">
                 <li><a href="/addguideform"><i class="bi bi-circle"></i><span>Add Guide</span></a></li>
                 <li><a href="/guide/list"><i class="bi bi-circle"></i><span>View Guides</span></a></li>
+                <li><a href="/guide/unavailable"><i class="bi bi-circle"></i><span>add Guide unavailable </span></a>
+                </li>
+                <li><a href="/guide/unavailable/list"><i class="bi bi-circle"></i><span>View Guide unavailable List
+                        </span></a></li>
+            </ul>
+        </li>
+
+        <!-- Career Management Dropdown -->
+        <li class="nav-item">
+            <a class="nav-link collapsed" data-bs-toggle="collapse" href="#career-guide-nav" role="button"
+                aria-expanded="false" aria-controls="career-guide-nav">
+                <i class="bi bi-wallet"></i>
+                <span>Career Page</span>
+                <i class="bi bi-chevron-down ms-auto"></i>
+            </a>
+            <ul id="career-guide-nav" class="nav-content collapse" data-bs-parent="#sidebar-nav">
+                <li>
+                    <a href="/careerguides/pending">
+                        <i class="bi bi-hourglass-split"></i><span>Pending Guide List</span>
+                    </a>
+                </li>
+                {{!-- <li>
+                    <a href="/careerguides?status=Approved">
+                        <i class="bi bi-check-circle"></i><span>Approved Guide List</span>
+                    </a>
+                </li> --}}
+                <li>
+                    <a href="/careerguides/rejected">
+                        <i class="bi bi-x-circle"></i><span>Rejected Guide List</span>
+                    </a>
+                </li>
             </ul>
         </li>
 
 
+        <!-- Coupon Management Dropdown -->
+        <li class="nav-item">
+            <a class="nav-link collapsed" data-bs-toggle="collapse" href="#coupons-management" role="button"
+                aria-expanded="false" aria-controls="coupons-management">
+                <i class="bi bi-wallet"></i>
+                <span>Coupons Management</span>
+                <i class="bi bi-chevron-down ms-auto"></i>
+            </a>
+            <ul id="coupons-management" class="nav-content collapse" data-bs-parent="#sidebar-nav">
+                <li><a href="/coupon/add"><i class="bi bi-circle"></i><span>Coupon Form</span></a></li>
+                <li><a href="/couponsList"><i class="bi bi-circle"></i><span>View Coupon</span></a></li>
+            </ul>
+        </li>
 
 
+        <!-- Transaction Management Dropdown -->
+        <li class="nav-item">
+            <a class="nav-link collapsed" data-bs-toggle="collapse" href="#transactions-management" role="button"
+                aria-expanded="false" aria-controls="transactions-management">
+                <i class="bi bi-wallet"></i>
+                <span>Transaction Management</span>
+                <i class="bi bi-chevron-down ms-auto"></i>
+            </a>
+            <ul id="transactions-management" class="nav-content collapse" data-bs-parent="#sidebar-nav">
+                <li><a href="/get-payments"><i class="bi bi-circle"></i><span>View Transaction</span></a></li>
+            </ul>
+        </li>
 
+        <!-- Booking Management Dropdown -->
+        <li class="nav-item">
+            <a class="nav-link collapsed" data-bs-toggle="collapse" href="#booking-management" role="button"
+                aria-expanded="false" aria-controls="booking-management">
+                <i class="bi bi-wallet"></i>
+                <span>Booking Management</span>
+                <i class="bi bi-chevron-down ms-auto"></i>
+            </a>
+            <ul id="booking-management" class="nav-content collapse" data-bs-parent="#sidebar-nav">
+                <li><a href="/get-bookings"><i class="bi bi-circle"></i><span>View Booking</span></a></li>
+            </ul>
+        </li>
 
         <!-- Banner Management Dropdown -->
         <li class="nav-item">
@@ -132,6 +202,8 @@
             <ul id="blog-management" class="nav-content collapse" data-bs-parent="#sidebar-nav">
                 <li><a href="/blog/addform"><i class="bi bi-circle"></i><span>Add Blog</span></a></li>
                 <li><a href="/blog/list"><i class="bi bi-circle"></i><span>View Blog</span></a></li>
+                <li><a href="/vlogcategory/add"><i class="bi bi-circle"></i><span>Add Blog Category</span></a></li>
+                <li><a href="/vlog-category/list"><i class="bi bi-circle"></i><span> View Blog Category</span></a></li>
             </ul>
         </li>
 

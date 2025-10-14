@@ -2,772 +2,2127 @@ import users from '../Models/ApiModel/UserModel.js';
 import ContactUsModel from '../Models/ApiModel/ContactUsModel.js';
 import BannerModel from '../Models/AdminModel/BannerModel.js';
 import FAQModel from '../Models/AdminModel/FAQModel.js';
-import BlogModel from '../Models/AdminModel/BlogModel.js';
 import GuideModel from '../Models/AdminModel/GuideModel.js';
 import CabModel from '../Models/AdminModel/CabModel.js';
 import TestimonialsModel from '../Models/AdminModel/TestimonialModel.js';
 import nodemailer from "nodemailer";
+import GuideUnavailability from "../Models/ApiModel/GuideUnavailability_Model.js";
+// import { fn, col } from 'sequelize'
+import { Op, Sequelize, fn, col } from 'sequelize';
+import dotenv from "dotenv";
+import bookings from '../Models/ApiModel/BookingModel.js';
+import payments from '../Models/ApiModel/PaymentModel.js';
+// import City from '../Models/ApiModel/CityModel.js';
+// import categorizeCity from '../Utils/cityCategorizer.js';
 
-import { GoogleGenAI } from '@google/genai';
+dotenv.config();
+
+import Transaction from '../Models/AdminModel/Transaction_Model.js';
+
+import {
+  hotels,
+  cabs,
+  guides,
+  buses,
+  flights,
+} from "../Models/AdminModel/DataModel.js";
+
+import { GoogleGenAI, Language } from '@google/genai';
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
 
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 
-// export const registerOrLogin = async (req, res) => {
-//     try {
-//         const { fullname, phonenumber, emailid, password } = req.body;
-
-//         // Email is required in both flows
-//         if (!emailid) {
-//             return res.status(401).json({
-//                 success: false,
-//                 message: "Emailid is required"
-//             });
-//         }
-
-//         console.log('emailid', req.body)
-
-//         // Validate email format
-//         const emailRegex = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
-//         if (!emailRegex.test(emailid)) {
-//             return res.status(401).json({ message: "Invalid email format" });
-//         }
-
-//         // Check if email already exists
-//         const user = await users.findOne({ where: { emailid } });
-
-//         // CASE 1: Email exists → LOGIN FLOW
-//         if (user) {
-//             if (!password) {
-//                 return res.status(401).json({
-//                     success: false,
-//                     userExists: true,
-//                     message: "Password is required to login"
-//                 });
-//             }
-
-//             const isValid = await bcrypt.compare(password, user.password);
-//             if (!isValid) {
-//                 return res.status(401).json({ message: "Invalid password" });
-//             }
-
-//             // Generate tokens
-//             const token = jwt.sign({ id: user.id }, process.env.ACCESS_TOKEN_SECRET, { expiresIn: '1h' });
-//             const refreshToken = jwt.sign({ id: user.id }, process.env.REFRESH_TOKEN_SECRET, { expiresIn: '7d' });
-
-//             user.refreshToken = refreshToken;
-//             await user.save();
-
-//             // Save session
-//             req.session.user = {
-//                 id: user.id,
-//                 fullname: user.fullname,
-//                 emailid: user.emailid,
-//                 phonenumber: user.phonenumber,
-//                 refreshToken,
-//                 token
-//             };
-
-//             return res.status(201).json({
-//                 status: true,
-//                 message: "Login successful",
-//                 token,
-//                 refreshToken,
-//                 user: req.session.user
-//             });
-//         }
-
-//         // CASE 2: Email not found → REGISTRATION FLOW
-//         // All fields are required now
-//         const missingFields = [];
-//         if (!fullname) missingFields.push("fullname");
-//         if (!phonenumber) missingFields.push("phonenumber");
-//         if (!password) missingFields.push("password");
-
-//         if (missingFields.length > 0) {
-//             return res.status(401).json({
-//                 success: false,
-//                 userExists: false,
-//                 message: `Missing fields for registration: ${missingFields.join(", ")}`
-//             });
-//         }
-
-//         // Hash password & register
-//         const hashedPassword = await bcrypt.hash(password, 10);
-//         const newUser = await users.create({
-//             fullname,
-//             phonenumber,
-//             emailid,
-//             password: hashedPassword
-//         });
-
-//         return res.status(201).json({
-//             status: true,
-//             message: "Registration successful",
-//             user: {
-//                 id: newUser.id,
-//                 fullname: newUser.fullname,
-//                 phonenumber: newUser.phonenumber,
-//                 emailid: newUser.emailid
-//             }
-//         });
-
-//     } catch (error) {
-//         console.error("Auth error:", error);
-//         res.status(500).json({ message: 'Server error', error: error.message });
-//     }
-// };
-
-
-// export const registerOrLogin = async (req, res) => {
-//     try {
-//         const { fullname, phonenumber, emailid, password } = req.body;
-
-//         if (!emailid && !phonenumber) {
-//             return res.status(401).json({
-//                 success: false,
-//                 message: "Email ID or Phone Number is required",
-//             });
-//         }
-
-//         // Validate email format if email is provided
-//         if (emailid) {
-//             const emailRegex = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
-//             if (!emailRegex.test(emailid)) {
-//                 return res.status(401).json({ message: "Invalid email format" });
-//             }
-//         }
-
-//         // Check if user exists with email or phone number
-//         const whereClause = emailid
-//             ? { emailid }
-//             : { phonenumber };
-
-//         const user = await users.findOne({ where: whereClause });
-
-//         // CASE 1: LOGIN FLOW
-//         if (user) {
-//             if (!password) {
-//                 return res.status(401).json({
-//                     success: false,
-//                     message: "Password is required to login"
-//                 });
-//             }
-
-//             const isValid = await bcrypt.compare(password, user.password);
-//             if (!isValid) {
-//                 return res.status(401).json({ message: "Invalid password" });
-//             }
-
-//             // Generate tokens
-//             const token = jwt.sign({ id: user.id }, process.env.ACCESS_TOKEN_SECRET, { expiresIn: '1h' });
-//             const refreshToken = jwt.sign({ id: user.id }, process.env.REFRESH_TOKEN_SECRET, { expiresIn: '7d' });
-
-//             user.refreshToken = refreshToken;
-//             await user.save();
-
-//             req.session.user = {
-//                 id: user.id,
-//                 fullname: user.fullname,
-//                 emailid: user.emailid,
-//                 phonenumber: user.phonenumber,
-//                 refreshToken,
-//                 token
-//             };
-
-//             return res.status(201).json({
-//                 status: true,
-//                 message: "Login successful",
-//                 token,
-//                 refreshToken,
-//                 user: req.session.user
-//             });
-//         }
-
-//         // CASE 2: REGISTRATION FLOW
-//         const missingFields = [];
-//         if (!fullname) missingFields.push("fullname");
-//         if (!phonenumber) missingFields.push("phonenumber");
-//         if (!emailid) missingFields.push("emailid");
-//         if (!password) missingFields.push("password");
-
-//         if (missingFields.length > 0) {
-//             return res.status(401).json({
-//                 success: false,
-//                 message: `Missing fields for registration: ${missingFields.join(", ")}`
-//             });
-//         }
-
-//         // Hash password & register
-//         const hashedPassword = await bcrypt.hash(password, 10);
-//         const newUser = await users.create({
-//             fullname,
-//             phonenumber,
-//             emailid,
-//             password: hashedPassword
-//         });
-
-//         return res.status(201).json({
-//             status: true,
-//             message: "Registration successful",
-//             user: {
-//                 id: newUser.id,
-//                 fullname: newUser.fullname,
-//                 phonenumber: newUser.phonenumber,
-//                 emailid: newUser.emailid
-//             }
-//         });
-
-//     } catch (error) {
-//         console.error("Auth error:", error);
-//         res.status(500).json({ message: 'Server error', error: error.message });
-//     }
-// };
+import { fetchHotels } from "./Service_Controller.js"
+import axios from 'axios';
 
 export const registerOrLogin = async (req, res) => {
-    try {
-        const { fullname, phonenumber, emailid, password } = req.body;
+  try {
+    const { fullname, phonenumber, emailid, password } = req.body;
 
-        // ✅ Check if email is provided
-        if (!emailid) {
-            return res.status(401).json({
-                success: false,
-                message: "Email ID is required"
-            });
-        }
-
-        console.log('emailid', req.body);
-
-        // ✅ Email format validation
-        const emailRegex = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
-        if (!emailRegex.test(emailid)) {
-            return res.status(401).json({ message: "Invalid email format" });
-        }
-
-        // ✅ Check if user already exists
-        const user = await users.findOne({ where: { emailid } });
-
-        // ✅ LOGIN FLOW
-        if (user) {
-            if (!password) {
-                return res.status(401).json({
-                    success: false,
-                    userExists: true,
-                    message: "Password is required to login"
-                });
-            }
-
-            const isValid = await bcrypt.compare(password, user.password);
-            if (!isValid) {
-                return res.status(401).json({ message: "Invalid password" });
-            }
-
-            // Generate tokens
-            const token = jwt.sign({ id: user.id }, process.env.ACCESS_TOKEN_SECRET, { expiresIn: '1h' });
-            const refreshToken = jwt.sign({ id: user.id }, process.env.REFRESH_TOKEN_SECRET, { expiresIn: '7d' });
-
-            user.refreshToken = refreshToken;
-            await user.save();
-
-            // Save session
-            req.session.user = {
-                id: user.id,
-                fullname: user.fullname,
-                emailid: user.emailid,
-                phonenumber: user.phonenumber,
-                refreshToken,
-                token
-            };
-
-            return res.status(201).json({
-                status: true,
-                message: "Login successful",
-                token,
-                refreshToken,
-                user: req.session.user
-            });
-        }
-
-        // ✅ REGISTRATION FLOW
-        const missingFields = [];
-        if (!fullname) missingFields.push("fullname");
-        if (!phonenumber) missingFields.push("phonenumber");
-        if (!password) missingFields.push("password");
-
-        if (missingFields.length > 0) {
-            return res.status(401).json({
-                success: false,
-                userExists: false,
-                message: `Missing fields for registration: ${missingFields.join(", ")}`
-            });
-        }
-
-        // ✅ Phone number validation (must be 10 to 12 digits)
-        const phoneString = String(phonenumber);
-        const phoneRegex = /^\d{10,12}$/;
-
-        if (!phoneRegex.test(phoneString)) {
-            return res.status(401).json({
-                success: false,
-                message: "Phone number must be between 10 to 12 digits"
-            });
-        }
-        // ✅ Hash password and create new user
-        const hashedPassword = await bcrypt.hash(password, 10);
-        const newUser = await users.create({
-            fullname,
-            phonenumber,
-            emailid,
-            password: hashedPassword
-        });
-
-        return res.status(201).json({
-            status: true,
-            message: "Registration successful",
-            user: {
-                id: newUser.id,
-                fullname: newUser.fullname,
-                phonenumber: newUser.phonenumber,
-                emailid: newUser.emailid
-            }
-        });
-
-    } catch (error) {
-        console.error("Auth error:", error);
-        res.status(500).json({ message: 'Server error', error: error.message });
+    // ✅ Check if email is provided
+    if (!emailid) {
+      return res.status(401).json({
+        success: false,
+        message: "Email ID is required"
+      });
     }
+
+    console.log('emailid', req.body);
+
+    // ✅ Email format validation
+    const emailRegex = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
+    if (!emailRegex.test(emailid)) {
+      return res.status(401).json({ message: "Invalid email format" });
+    }
+
+    // ✅ Check if user already exists
+    const user = await users.findOne({ where: { emailid } });
+
+    // ✅ LOGIN FLOW
+    if (user) {
+      if (!password) {
+        return res.status(401).json({
+          success: false,
+          userExists: true,
+          message: "Password is required to login"
+        });
+      }
+
+      const isValid = await bcrypt.compare(password, user.password);
+      if (!isValid) {
+        return res.status(401).json({ message: "Invalid password" });
+      }
+
+      // Generate tokens
+      const token = jwt.sign({ id: user.id }, process.env.ACCESS_TOKEN_SECRET, { expiresIn: '1h' });
+      const refreshToken = jwt.sign({ id: user.id }, process.env.REFRESH_TOKEN_SECRET, { expiresIn: '7d' });
+
+      user.refreshToken = refreshToken;
+      await user.save();
+
+      // Save session
+      req.session.user = {
+        id: user.id,
+        fullname: user.fullname,
+        emailid: user.emailid,
+        phonenumber: user.phonenumber,
+        refreshToken,
+        token
+      };
+
+      return res.status(201).json({
+        status: true,
+        message: "Login successful",
+        token,
+        refreshToken,
+        user: req.session.user
+      });
+    }
+
+    // ✅ REGISTRATION FLOW
+    const missingFields = [];
+    if (!fullname) missingFields.push("fullname");
+    if (!phonenumber) missingFields.push("phonenumber");
+    if (!password) missingFields.push("password");
+
+    if (missingFields.length > 0) {
+      return res.status(401).json({
+        success: false,
+        userExists: false,
+        message: `Missing fields for registration: ${missingFields.join(", ")}`
+      });
+    }
+
+    // ✅ Phone number validation (must be 10 to 12 digits)
+    const phoneString = String(phonenumber);
+    const phoneRegex = /^\d{10,12}$/;
+
+    if (!phoneRegex.test(phoneString)) {
+      return res.status(401).json({
+        success: false,
+        message: "Phone number must be between 10 to 12 digits"
+      });
+    }
+    // ✅ Hash password and create new user
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const newUser = await users.create({
+      fullname,
+      phonenumber,
+      emailid,
+      password: hashedPassword
+    });
+
+    return res.status(201).json({
+      status: true,
+      message: "Registration successful",
+      user: {
+        id: newUser.id,
+        fullname: newUser.fullname,
+        phonenumber: newUser.phonenumber,
+        emailid: newUser.emailid
+      }
+    });
+
+  } catch (error) {
+    console.error("Auth error:", error);
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
 };
 
 export const UserLogout = async (req, res) => {
-    try {
-        req.session.destroy((err) => {
-            if (err) {
-                console.error('Error destroying session:', err);
-                return res.status(500).json({ success: false, message: 'Error logging out' });
-            }
-            res.clearCookie('session_cookie_name');
-            return res.status(201).json({ success: true, message: 'User logged out successfully' });
-        });
-    } catch (error) {
-        console.error('Unexpected error during logout:', error);
-        res.status(500).json({ success: false, message: 'Internal server error', error: error.message });
-    }
+  try {
+    req.session.destroy((err) => {
+      if (err) {
+        console.error('Error destroying session:', err);
+        return res.status(500).json({ success: false, message: 'Error logging out' });
+      }
+      res.clearCookie('session_cookie_name');
+      return res.status(201).json({ success: true, message: 'User logged out successfully' });
+    });
+  } catch (error) {
+    console.error('Unexpected error during logout:', error);
+    res.status(500).json({ success: false, message: 'Internal server error', error: error.message });
+  }
 };
 
 export const userchangepassword = async (req, res) => {
-    try {
-        const { id } = req.params;
-        const { oldpassword, newpassword, confirmpassword } = req.body;
+  try {
+    const { id } = req.params;
+    const { oldpassword, newpassword, confirmpassword } = req.body;
 
-        const missingFields = [];
-        if (!oldpassword) missingFields.push("oldpassword");
-        if (!newpassword) missingFields.push("newpassword");
-        if (!confirmpassword) missingFields.push("confirmpassword");
+    const missingFields = [];
+    if (!oldpassword) missingFields.push("oldpassword");
+    if (!newpassword) missingFields.push("newpassword");
+    if (!confirmpassword) missingFields.push("confirmpassword");
 
-        if (missingFields.length > 0) {
-            return res.status(401).json({
-                success: false,
-                message: `Missing fields: ${missingFields.join(", ")}`
-            });
-        }
-
-        if (newpassword !== confirmpassword) {
-            return res.status(401).json({
-                success: false,
-                message: "New password and confirm password do not match"
-            });
-        }
-
-        const user = await users.findOne({ where: { id } });
-
-        if (!user) {
-            return res.status(403).json({ success: false, message: "User not found" });
-        }
-
-        const isMatch = await bcrypt.compare(oldpassword, user.password);
-        if (!isMatch) {
-            return res.status(401).json({ success: false, message: "Old password is incorrect" });
-        }
-        const hashedPassword = await bcrypt.hash(newpassword, 10);
-        user.password = hashedPassword;
-        await user.save();
-
-        return res.status(201).json({
-            success: true,
-            message: "Password changed successfully"
-        });
-
-    } catch (error) {
-        console.error("Error changing password:", error);
-        return res.status(500).json({
-            success: false,
-            message: "Internal Server Error",
-            error: error.message
-        });
+    if (missingFields.length > 0) {
+      return res.status(401).json({
+        success: false,
+        message: `Missing fields: ${missingFields.join(", ")}`
+      });
     }
+
+    if (newpassword !== confirmpassword) {
+      return res.status(401).json({
+        success: false,
+        message: "New password and confirm password do not match"
+      });
+    }
+
+    const user = await users.findOne({ where: { id } });
+
+    if (!user) {
+      return res.status(403).json({ success: false, message: "User not found" });
+    }
+
+    const isMatch = await bcrypt.compare(oldpassword, user.password);
+    if (!isMatch) {
+      return res.status(401).json({ success: false, message: "Old password is incorrect" });
+    }
+    const hashedPassword = await bcrypt.hash(newpassword, 10);
+    user.password = hashedPassword;
+    await user.save();
+
+    return res.status(201).json({
+      success: true,
+      message: "Password changed successfully"
+    });
+
+  } catch (error) {
+    console.error("Error changing password:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+      error: error.message
+    });
+  }
 };
 
 export const getuserprofile = async (req, res) => {
-    try {
-        const { id } = req.params;
-        const user = await users.findOne({
-            where: { id },
-            attributes: { exclude: ['password', 'refreshToken'] }
-        });
+  try {
+    const { id } = req.params;
+    const user = await users.findOne({
+      where: { id },
+      attributes: { exclude: ['password', 'refreshToken'] }
+    });
 
-        if (!user) {
-            return res.status(403).json({
-                success: false,
-                message: "User not found"
-            });
-        }
-
-        return res.status(201).json({
-            success: true,
-            message: "User data fetched successfully",
-            user: user
-        });
-
-    } catch (error) {
-        return res.status(500).json({
-            success: false,
-            message: "Internal Server Error",
-            error: error.message
-        });
+    if (!user) {
+      return res.status(403).json({
+        success: false,
+        message: "User not found"
+      });
     }
+
+    return res.status(201).json({
+      success: true,
+      message: "User data fetched successfully",
+      user: user
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+      error: error.message
+    });
+  }
 };
 
 export const userUpdateProfile = async (req, res) => {
-    try {
-        const { id } = req.params;
-        const { fullname, phonenumber, emailid } = req.body;
+  try {
+    const { id } = req.params;
+    const { fullname, phonenumber, emailid } = req.body;
 
-        const user = await users.findOne({ where: { id } });
+    const user = await users.findOne({ where: { id } });
 
-        if (!user) {
-            return res.status(403).json({
-                success: false,
-                message: "User not found"
-            });
-        }
-
-        const updatedFields = {};
-        if (fullname) updatedFields.fullname = fullname;
-        if (phonenumber) updatedFields.phonenumber = phonenumber;
-
-        if (emailid) {
-            const emailRegex = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
-            if (!emailRegex.test(emailid)) {
-                return res.status(401).json({ success: false, message: "Invalid email format" });
-            }
-
-            const emailExists = await users.findOne({ where: { emailid } });
-            if (emailExists && emailExists.id !== parseInt(id)) {
-                return res.status(401).json({ success: false, message: "Email already in use by another user" });
-            }
-
-            updatedFields.emailid = emailid;
-        }
-
-        await users.update(updatedFields, { where: { id } });
-
-        const updatedUser = await users.findOne({
-            where: { id },
-            attributes: { exclude: ['password', 'refreshToken'] }
-        });
-
-        return res.status(201).json({
-            success: true,
-            message: "User profile updated successfully",
-            user: updatedUser
-        });
-
-    } catch (error) {
-        console.error("Update error:", error);
-        return res.status(500).json({
-            success: false,
-            message: "Internal Server Error",
-            error: error.message
-        });
+    if (!user) {
+      return res.status(403).json({
+        success: false,
+        message: "User not found"
+      });
     }
+
+    const updatedFields = {};
+    if (fullname) updatedFields.fullname = fullname;
+    if (phonenumber) updatedFields.phonenumber = phonenumber;
+
+    if (emailid) {
+      const emailRegex = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
+      if (!emailRegex.test(emailid)) {
+        return res.status(401).json({ success: false, message: "Invalid email format" });
+      }
+
+      const emailExists = await users.findOne({ where: { emailid } });
+      if (emailExists && emailExists.id !== parseInt(id)) {
+        return res.status(401).json({ success: false, message: "Email already in use by another user" });
+      }
+
+      updatedFields.emailid = emailid;
+    }
+
+    await users.update(updatedFields, { where: { id } });
+
+    const updatedUser = await users.findOne({
+      where: { id },
+      attributes: { exclude: ['password', 'refreshToken'] }
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: "User profile updated successfully",
+      user: updatedUser
+    });
+
+  } catch (error) {
+    console.error("Update error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+      error: error.message
+    });
+  }
 };
 
 export const getAllBanners = async (req, res) => {
-    try {
-        const banners = await BannerModel.findAll({
-            order: [['createdAt', 'DESC']]
-        });
+  try {
+    const banners = await BannerModel.findAll({
+      order: [['createdAt', 'DESC']]
+    });
 
-        return res.status(200).json({
-            success: true,
-            message: 'Banners fetched successfully',
-            data: banners
-        });
+    return res.status(200).json({
+      success: true,
+      message: 'Banners fetched successfully',
+      data: banners
+    });
 
-    } catch (error) {
-        console.error('Get All Banners Error:', error);
-        return res.status(500).json({
-            success: false,
-            message: 'Server error while fetching banners'
-        });
-    }
+  } catch (error) {
+    console.error('Get All Banners Error:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Server error while fetching banners'
+    });
+  }
 };
 
 export const listFAQs = async (req, res) => {
-    try {
-        const faqs = await FAQModel.findAll({
-            order: [["createdAt", "DESC"]],
-        });
+  try {
+    const faqs = await FAQModel.findAll({
+      order: [["createdAt", "DESC"]],
+    });
 
-        return res.status(200).json({
-            success: true,
-            message: "FAQs fetched successfully",
-            data: faqs,
-        });
+    return res.status(200).json({
+      success: true,
+      message: "FAQs fetched successfully",
+      data: faqs,
+    });
 
-    } catch (error) {
-        console.error("FAQ List API Error:", error);
-        return res.status(500).json({
-            success: false,
-            message: "Unable to fetch FAQs",
-            error: error.message,
-        });
-    }
+  } catch (error) {
+    console.error("FAQ List API Error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to fetch FAQs",
+      error: error.message,
+    });
+  }
 };
 
-export const listBlogs = async (req, res) => {
-    try {
-        const blogs = await BlogModel.findAll({
-            order: [["createdAt", "DESC"]],
-        });
+// export const listBlogs = async (req, res) => {
+//     try {
+//         const blogs = await BlogModel.findAll({
+//             order: [["createdAt", "DESC"]],
+//         });
 
-        return res.status(200).json({
-            success: true,
-            message: "Blogs fetched successfully",
-            data: blogs,
-        });
+//         return res.status(200).json({
+//             success: true,
+//             message: "Blogs fetched successfully",
+//             data: blogs,
+//         });
 
-    } catch (error) {
-        console.error("Blogs List API Error:", error);
-        return res.status(500).json({
-            success: false,
-            message: "Unable to fetch blogs",
-            error: error.message,
-        });
-    }
-};
+//     } catch (error) {
+//         console.error("Blogs List API Error:", error);
+//         return res.status(500).json({
+//             success: false,
+//             message: "Unable to fetch blogs",
+//             error: error.message,
+//         });
+//     }
+// };
 
 export const contactUs = async (req, res) => {
-    try {
-        const { firstname, lastname, phonenumber, email, place, message } = req.body;
+  try {
+    const { firstname, lastname, phonenumber, email, place, message } = req.body;
 
-        // Validate input
-        if (!firstname || !message || !email) {
-            return res.status(400).json({
-                success: false,
-                message: "Name, email, and message are required"
-            });
-        }
-
-        // Email format validation
-        const emailRegex = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,})+$/;
-        if (!emailRegex.test(email)) {
-            return res.status(401).json({
-                success: false,
-                message: "Invalid email format"
-            });
-        }
-
-        const phoneString = String(phonenumber);
-        const phoneRegex = /^\d{10,12}$/;
-
-        if (phonenumber && !phoneRegex.test(phoneString)) {
-            return res.status(401).json({
-                success: false,
-                message: "Phone number must be between 10 to 12 digits"
-            });
-        }
-
-        const contactus = new ContactUsModel({
-            firstname,
-            lastname,
-            email,
-            phonenumber,
-            message,
-            place
-        })
-
-        const resp = await contactus.save();
-
-        // Configure transporter
-        const transporter = nodemailer.createTransport({
-            service: 'gmail',
-            auth: {
-                user: process.env.EMAIL_USER, // Use environment variables
-                pass: process.env.EMAIL_PASS
-            }
-        });
-
-        // Email options
-        const mailOptions = {
-            from: `"${firstname} " <${email}>`,
-            to: 'tomharry192999@gmail.com',
-            subject: `Hello Admin - Message from ${firstname}`,
-            text: message
-        };
-
-
-
-        // Send email
-        await transporter.sendMail(mailOptions);
-
-        return res.status(201).json({
-            success: true,
-            message: "Email sent to admin successfully",
-            data: resp
-        });
-
-    } catch (error) {
-        console.error("Send mail error:", error);
-        return res.status(500).json({
-            success: false,
-            message: "Internal Server Error",
-            error: error.message
-        });
+    // Validate input
+    if (!firstname || !message || !email) {
+      return res.status(400).json({
+        success: false,
+        message: "Name, email, and message are required"
+      });
     }
+
+    // Email format validation
+    const emailRegex = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,})+$/;
+    if (!emailRegex.test(email)) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid email format"
+      });
+    }
+
+    const phoneString = String(phonenumber);
+    const phoneRegex = /^\d{10,12}$/;
+
+    if (phonenumber && !phoneRegex.test(phoneString)) {
+      return res.status(401).json({
+        success: false,
+        message: "Phone number must be between 10 to 12 digits"
+      });
+    }
+
+    const contactus = new ContactUsModel({
+      firstname,
+      lastname,
+      email,
+      phonenumber,
+      message,
+      place
+    })
+
+    const resp = await contactus.save();
+
+    // Configure transporter
+    const transporter = nodemailer.createTransport({
+      service: 'gmail',
+      auth: {
+        user: process.env.EMAIL_USER, // Use environment variables
+        pass: process.env.EMAIL_PASS
+      }
+    });
+
+    // Email options
+    const mailOptions = {
+      from: `"${firstname} " <${email}>`,
+      to: 'tomharry192999@gmail.com',
+      subject: `Hello Admin - Message from ${firstname}`,
+      text: message
+    };
+
+
+
+    // Send email
+    await transporter.sendMail(mailOptions);
+
+    return res.status(201).json({
+      success: true,
+      message: "Email sent to admin successfully",
+      data: resp
+    });
+
+  } catch (error) {
+    console.error("Send mail error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+      error: error.message
+    });
+  }
 };
 
 export const getAllGuides = async (req, res) => {
-    try {
-        const guides = await GuideModel.findAll({
-            order: [['createdAt', 'DESC']]
-        });
+  try {
+    const today = new Date().toISOString().split("T")[0]; // yyyy-mm-dd
 
-        return res.status(200).json({
-            success: true,
-            message: "Guides fetched successfully",
-            data: guides
-        });
-    } catch (error) {
-        console.error("Error fetching guides:", error);
-        return res.status(500).json({
-            success: false,
-            message: "Failed to fetch guide list",
-            error: error.message
-        });
-    }
+    // Get guide IDs that are unavailable today
+    const unavailableRecords = await GuideUnavailability.findAll({
+      where: {
+        startDate: { [Op.lte]: today },
+        endDate: { [Op.gte]: today },
+      },
+      attributes: ["guideId"],
+    });
+
+    const unavailableGuideIds = unavailableRecords.map(
+      (record) => record.guideId
+    );
+
+    // Get all guides, excluding the unavailable ones
+    const guides = await GuideModel.findAll({
+      where: {
+        guideId: { [Op.notIn]: unavailableGuideIds },
+      },
+      order: [["createdAt", "DESC"]],
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Guides fetched successfully",
+      total: guides.length,
+      data: guides,
+    });
+  } catch (error) {
+    console.error("Error fetching guides:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch guide list",
+      error: error.message,
+    });
+  }
 };
 
-export const getAllCabs = async (req, res) => {
-    try {
-        const allCabs = await CabModel.findAll({
-            order: [['createdAt', 'DESC']]
-        });
+// export const getAllGuides = async (req, res) => {
+//   try {
+//     const today = new Date().toISOString().split("T")[0]; // yyyy-mm-dd
 
-        return res.status(200).json({
-            success: true,
-            message: "Cabs fetched successfully",
-            data: allCabs
-        });
-    } catch (error) {
-        console.error("Error fetching cabs:", error);
-        return res.status(500).json({
-            success: false,
-            message: "Unable to fetch cab list",
-            error: error.message
-        });
-    }
+//     // 1. Get all unavailable guideIds for today
+//     const unavailableGuides = await GuideUnavailability.findAll({
+//       where: {
+//         startDate: { [Op.lte]: today },
+//         endDate: { [Op.gte]: today }
+//       },
+//       attributes: ["guideId"],
+//     });
+
+//     const unavailableGuideIds = unavailableGuides.map(g => g.guideId);
+
+//     // 2. Fetch all guides EXCEPT unavailable ones
+//     const availableGuides = await GuideModel.findAll({
+//       where: {
+//         guideId: { [Op.notIn]: unavailableGuideIds }
+//       }
+//     });
+// z
+//     return res.json({
+//       success: true,
+//       availableGuides
+//     });
+
+//   } catch (error) {
+//     console.error("Error fetching available guides:", error);
+//     return res.status(500).json({ success: false, message: "Server error" });
+//   }
+// };
+
+export const getAllCabs = async (req, res) => {
+  try {
+    const allCabs = await CabModel.findAll({
+      order: [['createdAt', 'DESC']]
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Cabs fetched successfully",
+      data: allCabs
+    });
+  } catch (error) {
+    console.error("Error fetching cabs:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to fetch cab list",
+      error: error.message
+    });
+  }
 };
 
 export const getTestimonialsList = async (req, res) => {
-    try {
-        const testimonials = await TestimonialsModel.findAll({
-            order: [['id', 'DESC']]
-        });
+  try {
+    const testimonials = await TestimonialsModel.findAll({
+      order: [['id', 'DESC']]
+    });
 
-        return res.status(200).json({
-            success: true,
-            message: "Testimonials fetched successfully",
-            data: testimonials
-        });
+    return res.status(200).json({
+      success: true,
+      message: "Testimonials fetched successfully",
+      data: testimonials
+    });
 
-    } catch (error) {
-        console.error("Error fetching testimonials:", error);
+  } catch (error) {
+    console.error("Error fetching testimonials:", error);
 
-        return res.status(500).json({
-            success: false,
-            message: "Failed to load testimonials",
-            error: error.message
-        });
-    }
+    return res.status(500).json({
+      success: false,
+      message: "Failed to load testimonials",
+      error: error.message
+    });
+  }
 };
 
 export const chatbot = async (req, res) => {
-    try {
-        const {
-            toDestination,
-            fromDestination,
-            noOfAdults,
-            noOfChildren,
-            cabNeed,
-            purposeType
-        } = req.body;
+  try {
+    const {
+      toDestination,
+      fromDestination,
+      noOfAdults,
+      noOfChildren,
+      cabNeed,
+      purposeType
+    } = req.body;
 
-        if (!toDestination || !fromDestination || !noOfAdults) {
-            return res.status(400).json({ error: 'Required fields missing' });
-        }
+    if (!toDestination || !fromDestination || !noOfAdults) {
+      return res.status(400).json({ error: 'Required fields missing' });
+    }
 
-        const prompt = `I want to travel from ${fromDestination} to ${toDestination}. We are ${noOfAdults} adults and ${noOfChildren || 0} children. Cab needed: ${cabNeed}. Purpose of travel: ${purposeType}. Please tell me:
+    const prompt = `I want to travel from ${fromDestination} to ${toDestination}. We are ${noOfAdults} adults and ${noOfChildren || 0} children. Cab needed: ${cabNeed}. Purpose of travel: ${purposeType}. Please tell me:
     
 1. What is the *minimum budget* I should have to complete this journey?
 2. What are the *cheapest and best ways* to travel between these two cities?
 3. Suggest *transport options* (bus, train, etc.) and approximate cost for each.
 4. Suggest if I can travel in low budget and how.`;
 
-        const response = await ai.models.generateContent({
-            model: "gemini-2.0-flash",
-            contents: prompt
-        });
+    const response = await ai.models.generateContent({
+      model: "gemini-2.0-flash",
+      contents: prompt
+    });
 
-        console.log(response.text);
-        res.json({ result: response.text });
+    console.log(response.text);
+    res.json({ result: response.text });
 
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ error: "Something went wrong" });
-    }
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Something went wrong" });
+  }
 };
 
+export const createCartPackage = (req, res) => {
+  try {
+    const {
+      hotelIds = [],
+      cabIds = [],
+      guideIds = [],
+      busIds = [],
+      flightIds = [],
+    } = req.body;
+
+    const maxLen = Math.max(
+      hotelIds.length,
+      cabIds.length,
+      guideIds.length,
+      busIds.length,
+      flightIds.length
+    );
+
+    if (!req.session.cart) req.session.cart = [];
+
+    const cartPackages = [];
+
+    for (let i = 0; i < maxLen; i++) {
+      const hotel = hotels.find((h) => h.id === hotelIds[i]);
+      const cab = cabs.find((c) => c.id === cabIds[i]);
+      const guide = guides.find((g) => g.id === guideIds[i]);
+      const bus = buses.find((b) => b.id == busIds[i]);
+      const flight = flights.find((f) => f.id == flightIds[i]);
+
+      const newPackage = {
+        id: Date.now() + i,
+        packageNumber: req.session.cart.length + 1,
+        hotelId: hotel?.id || null,
+        hotelName: hotel?.name || null,
+        cabId: cab?.id || null,
+        cabType: cab?.type || null,
+        guideId: guide?.id || null,
+        guideName: guide?.name || null,
+        busIds: bus?.id || null,
+        busname: bus?.name || null,
+        flightIds: flight?.id || null,
+        flightname: flight?.name || null,
+      };
+
+      req.session.cart.push(newPackage);
+      cartPackages.push(newPackage);
+    }
+
+    res.status(201).json({
+      message: "Package(s) created successfully",
+      total: cartPackages.length,
+      data: cartPackages,
+    });
+  } catch (err) {
+    res.status(500).json({ message: "Server Error", error: err.message });
+  }
+};
+
+export const getCartPackages = (req, res) => {
+  try {
+    const packages = req.session.cart || [];
+
+    res.status(200).json({
+      message: "Cart packages fetched successfully",
+      total: packages.length,
+      data: packages,
+    });
+  } catch (err) {
+    res.status(500).json({ message: "Server Error", error: err.message });
+  }
+};
+
+// Delete Cart Package
+export const deleteCartPackage = (req, res) => {
+  try {
+    const { id } = req.params;
+    const cart = req.session.cart || [];
+
+    const index = cart.findIndex((item) => item.id == id);
+    if (index === -1) {
+      return res.status(404).json({ message: "Package not found" });
+    }
+
+    cart.splice(index, 1);
+    cart.forEach((item, idx) => (item.packageNumber = idx + 1)); // Reorder
+
+    req.session.cart = cart;
+
+    res.status(200).json({ message: "Package deleted successfully" });
+  } catch (err) {
+    res.status(500).json({ message: "Server Error", error: err.message });
+  }
+};
+
+export const getUserStats = async (req, res) => {
+  try {
+    const yearly = await users.findAll({
+      attributes: [
+        [fn('YEAR', col('createdAt')), 'year'],
+        [fn('COUNT', col('id')), 'count']
+      ],
+      group: ['year'],
+      order: [[fn('YEAR', col('createdAt')), 'ASC']]
+    });
+
+    const monthly = await users.findAll({
+      attributes: [
+        [fn('MONTH', col('createdAt')), 'month'],
+        [fn('COUNT', col('id')), 'count']
+      ],
+      group: ['month'],
+      order: [[fn('MONTH', col('createdAt')), 'ASC']]
+    });
+
+    res.render('AdminView/UserStatsChart', {
+      yearlyStats: yearly.map(r => r.get()),
+      monthlyStats: monthly.map(r => r.get())
+    });
+
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).send('Server error');
+  }
+};
+
+// services/weatherService.js
+
+export const getCountryList = async (req, res) => {
+  try {
+    // Make GET request with Basic Auth
+    const response = await axios.get(
+      "https://api.tbotechnology.in/TBOHolidays_HotelAPI/CountryList",
+      {
+        auth: {
+          username: "TBOStaticAPITest",
+          password: "Tbo@11530818",
+        },
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    // Success Response
+    return res.status(200).json({
+      success: true,
+      message: "Country List fetched successfully",
+      data: response.data,
+    });
+
+  } catch (error) {
+    console.error("Error in getCountryList:", error.response?.data || error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch country list",
+      error: error.response?.data || error.message,
+    });
+  }
+};
+
+// export const getCityList = async (req, res) => {
+//   try {
+//     // If there's a request body, define it here
+//     const requestBody = {
+//          CountryCode: "IN",
+
+//     }; 
+
+//     // Make POST request with Basic Auth
+//     const response = await axios.post(
+//       "https://api.tbotechnology.in/TBOHolidays_HotelAPI/CityList",
+//       requestBody, // body
+//       {
+//         auth: {
+//           username: "TBOStaticAPITest",
+//           password: "Tbo@11530818",
+//         },
+//         headers: {
+//           "Content-Type": "application/json",
+//         },
+//       }
+//     );
+
+//     // Success Response
+//     return res.status(200).json({
+//       success: true,
+//       message: "City List fetched successfully",
+//       data: response.data,
+//     });
+
+//   } catch (error) {
+//     console.error("Error in getCityList:", error.response?.data || error.message);
+
+//     return res.status(500).json({
+//       success: false,
+//       message: "Failed to fetch city list",
+//       error: error.response?.data || error.message,
+//     });
+//   }
+// };
+
+export const getCityList = async (req, res) => {
+  try {
+    // Ye TokenId tumhe pehle Authenticate API se milega
+    const tokenId = "YOUR_TOKEN_ID"; // 👈 Pehle login/Authenticate API call karke lo
+
+    const requestBody = {
+      CountryCode: "IN",
+      EndUserIp: "",  // 👈 koi bhi valid public IP dal do
+      TokenId: tokenId
+    };
+
+    const response = await axios.post(
+      "https://api.tbotechnology.in/TBOHolidays_HotelAPI/CityList",
+      requestBody,
+      {
+        auth: {
+          username: "TBOStaticAPITest",
+          password: "Tbo@11530818",
+        },
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "City List fetched successfully",
+      data: response.data,
+    });
+
+  } catch (error) {
+    console.error("Error in getCityList:", error.response?.data || error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch city list",
+      error: error.response?.data || error.message,
+    });
+  }
+};
+
+export const getHotelCodeList = async (req, res) => {
+  try {
+    // Define the request body if needed — assuming it may require CountryCode or CityCode
+    const requestBody = {
+      CountryCode: "IN",
+      CityCode: "100804"
+    };
+
+    // Make POST request with Basic Auth
+    const response = await axios.post(
+      "http://api.tbotechnology.in/TBOHolidays_HotelAPI/TBOHotelCodeList",
+      requestBody, // body
+      {
+        auth: {
+          username: "TBOStaticAPITest",
+          password: "Tbo@11530818",
+        },
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    // Success Response
+    return res.status(200).json({
+      success: true,
+      message: "Hotel Code List fetched successfully",
+      data: response.data,
+    });
+
+  } catch (error) {
+    console.error("Error in getHotelCodeList:", error.response?.data || error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch hotel code list",
+      error: error.response?.data || error.message,
+    });
+  }
+};
+
+export const getHotelImages = async (req, res) => {
+  try {
+    const { hotelCode } = req.body;
+
+    const requestBody = {
+      Hotelcodes: hotelCode,
+      Language: "EN",
+    };
+
+    const response = await axios.post(
+      "http://api.tbotechnology.in/TBOHolidays_HotelAPI/Hoteldetails",
+      requestBody,
+      {
+        auth: {
+          username: "TBOStaticAPITest",
+          password: "Tbo@11530818",
+        },
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    const hotelData = response.data?.HotelDetails || [];
+    if (hotelData.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "No hotel details found",
+        data: [],
+      });
+    }
+
+    // 🔹 hotel.Images se images nikal rahe hain
+    const hotel = hotelData[0]; // ek hotel ka data
+    const images =
+      hotel.Images?.map((img) => {
+        // agar API already full URL deti hai toh direct use karlo
+        if (img.URL) return img.URL;
+        // agar sirf relative path milta hai toh base prepend karo
+        return `https://api.tbotechnology.in/${img}`;
+      }) || [];
+
+    return res.status(200).json({
+      success: true,
+      message: "Top 5 hotel images fetched successfully",
+      data: images.slice(0, 5), // 🔹 Sirf top 5 images bhejenge
+    });
+  } catch (error) {
+    console.error("Error in getHotelImages:", error.response?.data || error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch hotel images",
+      error: error.response?.data || error.message,
+    });
+  }
+};
+
+// export const getHotelCodeList = async (req, res) => {
+//   try {
+//     const requestBody = {
+//       CountryCode: "IN",
+//       CityCode: "100804",  // make dynamic if needed
+//     };
+
+//     // fetch hotels code list
+//     const response = await axios.post(
+//       "http://api.tbotechnology.in/TBOHolidays_HotelAPI/TBOHotelCodeList",
+//       requestBody,
+//       {
+//         auth: {
+//           username: "TBOStaticAPITest",
+//           password: "Tbo@11530818",
+//         },
+//         headers: {
+//           "Content-Type": "application/json",
+//         },
+//       }
+//     );
+
+//     console.log("TBO API HotelCodeList response:", JSON.stringify(response.data, null, 2));
+
+//     const hotels = response.data?.HotelCodes || []; // adjust if nested
+//     if (!hotels || hotels.length === 0) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "No hotels found",
+//         data: [],
+//       });
+//     }
+
+//     // fetch details + images for each hotel
+//     const hotelsWithImages = await Promise.all(
+//       hotels.map(async (hotel) => {
+//         try {
+//           const detailsResponse = await axios.post(
+//             "http://api.tbotechnology.in/TBOHolidays_HotelAPI/Hoteldetails",
+//             {
+//               Hotelcodes: hotel.HotelCode,
+//               Language: "EN",
+//             },
+//             {
+//               auth: {
+//                 username: "TBOStaticAPITest",
+//                 password: "Tbo@11530818",
+//               },
+//               headers: {
+//                 "Content-Type": "application/json",
+//               },
+//             }
+//           );
+//           console.log("hotel", hotel);
+
+//          console.log("Hotel details response:", JSON.stringify(detailsResponse.data, null, 2));
+
+//           const hotelData = detailsResponse.data?.HotelDetails?.[0];
+//           const images = hotelData?.Images
+//             ? hotelData.Images.slice(0, 5).map(
+//                 (img) => img.URL || `https://api.tbotechnology.in/${img}`
+//               )
+//             : [];
+
+//           return {
+//             hotelCode: hotel.HotelCode,
+//             hotelName: hotel.HotelName,
+//             city: hotel.CityName,
+//             country: hotel.CountryName,
+//             images,
+//           };
+//         } catch (err) {
+//           console.error(`Error fetching details for hotel ${hotel.HotelCode}:`, err.message);
+//           return {
+//             hotelCode: hotel.HotelCode,
+//             hotelName: hotel.HotelName,
+//             city: hotel.CityName,
+//             country: hotel.CountryName,
+//             images: [],
+//           };
+//         }
+//       })
+//     );
+
+//     return res.status(200).json({
+//       success: true,
+//       message: "Hotel code list with top 5 images fetched successfully",
+//       data: hotelsWithImages,
+//     });
+//   } catch (error) {
+//     console.error("Error in getHotelCodeList:", error.response?.data || error.message);
+
+//     return res.status(500).json({
+//       success: false,
+//       message: "Failed to fetch hotel code list",
+//       error: error.response?.data || error.message,
+//     });
+//   }
+// };
+
+export const getHotelsWithImagesnew = async (req, res) => {
+  try {
+    // ✅ Dynamic values from request body (no static defaults)
+    const { CountryCode, CityCode } = req.body;
+
+    if (!CountryCode || !CityCode) {
+      return res.status(400).json({
+        success: false,
+        message: "CountryCode and CityCode are required",
+      });
+    }
+
+    // Step 1: Get Hotel Codes
+    const hotelListResponse = await axios.post(
+      "http://api.tbotechnology.in/TBOHolidays_HotelAPI/TBOHotelCodeList",
+      {
+        CountryCode,
+        CityCode,
+        IsDetailedResponse: true,
+      },
+      {
+        auth: {
+          username: "TBOStaticAPITest",
+          password: "Tbo@11530818",
+        },
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    const hotelCodes = hotelListResponse.data?.Hotels || [];
+    if (hotelCodes.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "No hotels found",
+        data: [],
+      });
+    }
+
+    // Step 2: Fetch details + images for each hotel
+    const hotelsWithImages = await Promise.all(
+      hotelCodes.slice(0, 5).map(async (hotel) => {
+        try {
+          const detailResponse = await axios.post(
+            "http://api.tbotechnology.in/TBOHolidays_HotelAPI/HotelDetails",
+            {
+              Hotelcodes: hotel.HotelCode,
+              Language: "EN",
+            },
+            {
+              auth: {
+                username: "TBOStaticAPITest",
+                password: "Tbo@11530818",
+              },
+              headers: {
+                "Content-Type": "application/json",
+              },
+            }
+          );
+
+          const hotelDetails = detailResponse.data?.HotelDetails?.[0] || {};
+          const images =
+            hotelDetails.Images?.map((img) =>
+              img.URL ? img.URL : `https://api.tbotechnology.in/${img}`
+            ) || [];
+
+          return {
+            ...hotel,
+            images: images.slice(0, 5),
+          };
+        } catch (err) {
+          console.error(`Failed details for hotel ${hotel.HotelCode}`, err.message);
+          return { ...hotel, images: [] };
+        }
+      })
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Hotels with images fetched successfully",
+      data: hotelsWithImages,
+    });
+  } catch (error) {
+    console.error("Error in getHotelsWithImages:", error.response?.data || error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch hotels with images",
+      error: error.response?.data || error.message,
+    });
+  }
+};
+
+export const getHotelDetails = async (req, res) => {
+  try {
+    console.log("req body", req.body)
+    // 🔹 Body you want to send
+    const requestBody = {
+      Hotelcodes: req.body.HotelCode, // e.g. "1000000"
+      Language: "EN",
+    };
+
+    // 🔹 Make POST request with Basic Auth
+    const response = await axios.post(
+      "http://api.tbotechnology.in/TBOHolidays_HotelAPI/Hoteldetails",
+      requestBody,
+      {
+        auth: {
+          username: "TBOStaticAPITest",
+          password: "Tbo@11530818",
+        },
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    // 🔹 Success Response
+    return res.status(200).json({
+      success: true,
+      message: "Hotel details fetched successfully",
+      data: response.data,
+    });
+  } catch (error) {
+    console.error("Error in getHotelDetails:", error.response?.data || error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch hotel details",
+      error: error.response?.data || error.message,
+    });
+  }
+};
+
+// export const searchHotels = async (req, res) => {
+//   try {
+//     const {
+//       CheckIn,
+//       CheckOut,
+//       HotelCodes,
+//       GuestNationality,
+//       NoOfRooms,
+//       PaxRooms,
+//       ResponseTime = 30,
+//       IsDetailedResponse = false,
+//       Filters = {}
+//     } = req.body;
+
+//     // Build request body
+//     const requestBody = {
+//       CheckIn,
+//       CheckOut,
+//       HotelCodes,           // e.g. "1000000,1000001"
+//       GuestNationality,     // e.g. "AE"
+//       NoOfRooms,            // e.g. 1 or 2
+//       PaxRooms,             // e.g. [{ Adults: 2, Children: 1, ChildrenAges: [5] }]
+//       ResponseTime,
+//       IsDetailedResponse,
+//       Filters               // e.g. { Refundable: true, MealType: "WithMeal" }
+//     };
+
+//     // API Call
+//     const response = await axios.post(
+//       "https://affiliate.tektravels.com/HotelAPI/Search",
+//       requestBody,
+//       {
+//         auth: {
+//           username: "TBOStaticAPITest", // replace with ENV or actual creds
+//           password: "Tbo@11530818",     // replace with ENV or actual creds
+//         },
+//         headers: {
+//           "Content-Type": "application/json",
+//         },
+//       }
+//     );
+
+//     return res.status(200).json({
+//       success: true,
+//       message: "Hotel Search successful",
+//       data: response.data,
+//     });
+
+//   } catch (error) {
+//     console.error("Error in searchHotels:", error.response?.data || error.message);
+
+//     return res.status(500).json({
+//       success: false,
+//       message: "Failed to search hotels",
+//       error: error.response?.data || error.message,
+//     });
+//   }
+// };
 
 
 
 
+// export const searchHotels = async (req, res) => {
+//   try {
+//     // Step 1: Authenticate and get TokenId
+//    const authResponse = await axios.post(
+//   "https://api.tbotechnology.in/SharedData.svc/rest/Authenticate",
+//   {
+//     ClientId: "ApiIntegrationNew",   // replace with real
+//     UserName: "SAFARIX",             // replace with real
+//     Password: "SAFARIX@123",         // replace with real
+//     EndUserIp: "192.168.1.20"
+//   }
+// );
+
+// console.log("🔑 Auth Response:", authResponse.data);
+
+// const tokenId = authResponse.data?.TokenId;
+//     if (!tokenId) {
+//       throw new Error("Authentication failed, TokenId not received");
+//     }
+
+//     // Step 2: Read request body fields
+//     const {
+//       CheckIn,
+//       CheckOut,
+//       HotelCodes,          // optional
+//       GuestNationality,
+//       NoOfRooms,
+//       PaxRooms,
+//       ResponseTime = 25,   // default value
+//       IsDetailedResponse = false,
+//       Filters = {}
+//     } = req.body;
+
+//     // Step 3: Build request body for Hotel Search
+//     const requestBody = {
+//       CheckIn,              // "2025-08-25"
+//       CheckOut,             // "2025-08-28"
+//       HotelCodes,           // "12345,67890" (optional)
+//       GuestNationality,     // "IN", "AE" etc
+//       NoOfRooms,
+//       PaxRooms,             // Array of rooms [{ Adults: 2, Children: 1, ChildrenAges: [5] }]
+//       ResponseTime,
+//       IsDetailedResponse,
+//       Filters,              // { Refundable: true, MealType: "RoomOnly" }
+//       EndUserIp: "192.168.1.20",
+//       TokenId: tokenId
+//     };
+
+//     // Step 4: Call TBO Hotel Search API
+//     const response = await axios.post(
+//       "https://api.tbotechnology.in/HotelAPI_V10/HotelService.svc/rest/GetHotelResult",
+//       requestBody,
+//       {
+//         headers: {
+//           "Content-Type": "application/json",
+//         },
+//       }
+//     );
+
+//     return res.status(200).json({
+//       success: true,
+//       message: "Hotel Search successful",
+//       data: response.data,
+//     });
+
+//   } catch (error) {
+//     console.error("❌ Error in searchHotels:", error.response?.data || error.message);
+
+//     return res.status(500).json({
+//       success: false,
+//       message: "Failed to search hotels",
+//       error: error.response?.data || error.message,
+//     });
+//   }
+// };
+
+export const searchHotels = async (req, res) => {
+  try {
+    console.log("search hotel req.body:", JSON.stringify(req.body, null, 2));
+
+    const {
+      CheckIn,
+      CheckOut,
+      HotelCodes = "",
+      GuestNationality,
+      NoOfRooms,
+      PaxRooms,
+      ResponseTime = 25,
+      IsDetailedResponse = false,
+      Filters = {}
+    } = req.body;
+
+    // ✅ Ensure HotelCodes is string (TBO expects comma-separated string)
+    const hotelCodeString = Array.isArray(HotelCodes)
+      ? HotelCodes.join(",")
+      : HotelCodes;
+
+    // ✅ Build request body exactly like TBO Postman one
+    const requestBody = {
+      CheckIn,
+      CheckOut,
+      HotelCodes: hotelCodeString,
+      GuestNationality,
+      NoOfRooms,
+      PaxRooms: PaxRooms.map(room => ({
+        Adults: room.Adults,
+        Children: room.Children,
+        ChildrenAges: room.ChildrenAges || []
+      })),
+      ResponseTime,
+      IsDetailedResponse,
+      Filters
+    };
+
+    console.log("➡️ Sending to TBO:", JSON.stringify(requestBody, null, 2));
+
+    const response = await axios.post(
+      "https://affiliate.tektravels.com/HotelAPI/Search",
+      requestBody,
+      {
+        auth: {
+          username: "SAFARIX",
+          password: "SAFARIX@123",
+        },
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Hotel Search successful",
+      data: response.data,
+    });
+
+  } catch (error) {
+    console.error("Error in searchHotels:", error.response?.data || error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to search hotels",
+      error: error.response?.data || error.message,
+    });
+  }
+};
+
+export const preBookHotel = async (req, res) => {
+  try {
+    console.log("PreBook req.body:", JSON.stringify(req.body, null, 2));
+
+    const { BookingCode } = req.body;
+
+    if (!BookingCode) {
+      return res.status(400).json({
+        success: false,
+        message: " BookingCode is required",
+      });
+    }
+
+    // ✅ Build request body
+    const requestBody = { BookingCode };
+
+    console.log(" Sending to TBO PreBook:", JSON.stringify(requestBody, null, 2));
+
+    // ✅ Call TBO PreBook API
+    const response = await axios.post(
+      "https://affiliate.tektravels.com/HotelAPI/PreBook",
+      requestBody,
+      {
+        auth: {
+          username: "SAFARIX",
+          password: "SAFARIX@123",
+        },
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    // ✅ Send successful response
+    return res.status(200).json({
+      success: true,
+      message: "PreBook successful",
+      data: response.data,
+    });
+
+  } catch (error) {
+    console.error("Error in preBookHotel:", error.response?.data || error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to PreBook hotel",
+      error: error.response?.data || error.message,
+    });
+  }
+};
+
+export const bookHotel = async (req, res) => {
+  try {
+    console.log("Book Hotel req.body:", JSON.stringify(req.body, null, 2));
+
+    let {
+      EndUserIp,
+      BookingCode,
+      GuestNationality,
+      IsVoucherBooking,
+      NetAmount,
+      HotelRoomsDetails,
+      HotelPassenger,
+      IsPackageFare = false,
+      IsPackageDetailsMandatory = false,
+      ArrivalTransport = {}
+    } = req.body;
+
+    // Validation
+    if (!EndUserIp || !BookingCode || !GuestNationality || NetAmount == null || !HotelRoomsDetails || !HotelPassenger) {
+      return res.status(400).json({
+        success: false,
+        message: "Missing mandatory fields in request body",
+      });
+    }
+
+    //  Fix: Ensure NetAmount is number
+    NetAmount = parseFloat(NetAmount);
+    if (isNaN(NetAmount)) {
+      return res.status(400).json({
+        success: false,
+        message: "NetAmount must be a valid number",
+      });
+    }
+
+    // Fix: Ensure HotelRoomsDetails numbers are correct
+    HotelRoomsDetails = HotelRoomsDetails.map((room) => ({
+      ...room,
+      RoomIndex: parseInt(room.RoomIndex),
+      Price: room.Price ? parseFloat(room.Price) : undefined,
+      Amount: room.Amount ? parseFloat(room.Amount) : undefined,
+    }));
+
+    // Fix: Ensure HotelPassenger ages are numbers
+    HotelPassenger = HotelPassenger.map((pax) => ({
+      ...pax,
+      Age: pax.Age ? parseInt(pax.Age) : undefined,
+    }));
+
+    //  Build Request Body for TBO Book API
+    const requestBody = {
+      EndUserIp,
+      BookingCode,
+      GuestNationality,
+      IsVoucherBooking,
+      NetAmount,
+      HotelRoomsDetails,
+      HotelPassenger,
+      IsPackageFare,
+      IsPackageDetailsMandatory,
+      ArrivalTransport
+    };
+
+    console.log("Sending to TBO Book:", JSON.stringify(requestBody, null, 2));
+
+    // ✅ Call TBO Book API
+    const response = await axios.post(
+      "https://HotelBE.tektravels.com/hotelservice.svc/rest/Book",
+      requestBody,
+      {
+        auth: {
+          username: "SAFARIX",
+          password: "SAFARIX@123",
+        },
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Hotel Booking successful",
+      data: response.data,
+    });
+
+  } catch (error) {
+    console.error("Error in bookHotel:", error.response?.data || error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to book hotel",
+      error: error.response?.data || error.message,
+    });
+  }
+};
+
+export const getBookingDetail = async (req, res) => {
+  try {
+    console.log("GetBookingDetail req.body:", JSON.stringify(req.body, null, 2));
+
+    const {
+      EndUserIp,
+      TokenId,
+      BookingId,
+      ConfirmationNo,
+      FirstName,
+      LastName,
+      TraceId,
+      ClientReferenceNo
+    } = req.body;
+
+    // ✅ Validation (BookingId is preferred, else ConfirmationNo+Name, else TraceId)
+    if (!EndUserIp || !TokenId) {
+      return res.status(400).json({
+        success: false,
+        message: "Missing mandatory fields: EndUserIp, TokenId"
+      });
+    }
+
+    if (!BookingId && !ConfirmationNo && !TraceId) {
+      return res.status(400).json({
+        success: false,
+        message: "Either BookingId, ConfirmationNo, or TraceId is required"
+      });
+    }
+
+    // ✅ Build Request Body for TBO
+    const requestBody = {
+      EndUserIp,
+      TokenId,
+      BookingId: BookingId || 0,
+      ConfirmationNo: ConfirmationNo || "",
+      FirstName: FirstName || "",
+      LastName: LastName || "",
+      TraceId: TraceId || "",
+      ClientReferenceNo: ClientReferenceNo || ""
+    };
+
+    console.log("➡️ Sending to TBO GetBookingDetail:", JSON.stringify(requestBody, null, 2));
+
+    // ✅ Call TBO GetBookingDetail API
+    const response = await axios.post(
+      "https://hotelbe.tektravels.com/hotelservice.svc/rest/GetBookingDetail",
+      requestBody,
+      {
+        headers: {
+          "Content-Type": "application/json"
+        }
+      }
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Booking details fetched successfully",
+      data: response.data
+    });
+
+  } catch (error) {
+    console.error("Error in getBookingDetail:", error.response?.data || error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch booking details",
+      error: error.response?.data || error.message
+    });
+  }
+};
+
+export const preBookHotelService = async (BookingCode) => {
+  if (!BookingCode) throw new Error("BookingCode is required");
+
+  const response = await axios.post(
+    "https://affiliate.tektravels.com/HotelAPI/PreBook",
+    { BookingCode },
+    {
+      auth: { username: "SAFARIX", password: "SAFARIX@123" },
+      headers: { "Content-Type": "application/json" },
+    }
+  );
+
+  return response.data; // just return the API result
+};
+
+export const callBookHotelAPI = async (payload) => {
+  // destructure safely
+  let {
+    EndUserIp,
+    BookingCode,
+    GuestNationality,
+    IsVoucherBooking,
+    NetAmount,
+    HotelRoomsDetails,
+    // HotelPassenger,
+    IsPackageFare = false,
+    IsPackageDetailsMandatory = false,
+    ArrivalTransport = {},
+  } = payload;
+
+  console.log(
+    "payload in call book hotel api",
+    JSON.stringify(payload, null, 2)
+  );
+
+  // Validation
+  if (
+    !EndUserIp ||
+    !BookingCode ||
+    !GuestNationality ||
+    NetAmount == null ||
+    !HotelRoomsDetails
+  ) {
+    throw new Error("Missing mandatory fields in request body");
+  }
+
+  // Ensure NetAmount is number
+  NetAmount = parseFloat(NetAmount);
+
+  // Fix numbers
+  HotelRoomsDetails = HotelRoomsDetails.map((room) => ({
+    ...room,
+    RoomIndex: parseInt(room.RoomIndex),
+    Price: room.Price ? parseFloat(room.Price) : undefined,
+    Amount: room.Amount ? parseFloat(room.Amount) : undefined,
+  }));
+
+  // HotelPassenger = HotelPassenger.map((pax) => ({
+  //   ...pax,
+  //   Age: pax.Age ? parseInt(pax.Age) : undefined,
+  // }));
+
+  const requestBody = {
+    EndUserIp,
+    BookingCode,
+    GuestNationality,
+    IsVoucherBooking,
+    NetAmount,
+    HotelRoomsDetails,
+    // HotelPassenger,
+    IsPackageFare,
+    IsPackageDetailsMandatory,
+    ArrivalTransport,
+  };
+
+  console.log("👉 Sending to TBO Book:", JSON.stringify(requestBody, null, 2));
+
+  const response = await axios.post(
+    "https://HotelBE.tektravels.com/hotelservice.svc/rest/Book",
+    requestBody,
+    {
+      auth: { username: "SAFARIX", password: "SAFARIX@123" },
+      headers: { "Content-Type": "application/json" },
+    }
+  );
+  console.log("response from book hotel api", JSON.stringify(response.data, null, 2));
+  return response.data;
+};
+
+export const cancelHotelBooking = async (req, res) => {
+  try {
+    console.log("Cancel Hotel Booking request:", JSON.stringify(req.body, null, 2));
+    const { EndUserIp, TokenId, BookingId, Remarks } = req.body;
+
+    // validate required fields
+    const missing = [];
+    if (!EndUserIp) missing.push("EndUserIp");
+    if (!TokenId) missing.push("TokenId");
+    if (!BookingId) missing.push("BookingId");
+    if (!Remarks) missing.push("Remarks");
+
+    if (missing.length > 0) {
+      return res.status(400).json({
+        success: false,
+        message: `Missing mandatory fields: ${missing.join(",")}`
+      });
+    }
+
+    // Build request body for Tektravels Cancel API
+    const requestBody = {
+      EndUserIp,
+      TokenId,
+      BookingId: Number(BookingId),
+      RequestType: 4, // 4 means full cancel = HotelCancel
+      Remarks
+    };
+
+    console.log("Sending to TBO SendChangeRequest:", JSON.stringify(requestBody, null, 2));
+
+    // Call tektravels Cancel API
+    const resposne = await axios.post(
+      "https://hotelbe.tektravels.com/hotelservice.svc/rest/SendChangeRequest",
+      requestBody,
+      {
+        headers: { "Content-Type": "application/json" },
+        timeout: 30000  // 30 seconds timeout
+      }
+    );
+
+    console.log("Hotel Cancel API Response:", JSON.stringify(resposne.data, null, 2));
+
+    // Return success resposne
+    return res.status(200).json({
+      success: true,
+      message: "Hotel booking cancelled successfully",
+      data: resposne.data
+    });
+
+  } catch (error) {
+    console.error("Error in cancelHotelBooking:", error.response?.data || error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to cancel hotel booking",
+      error: error.response?.data || error.message
+    });
+  }
+};
+
+export const getHotelCancelStatus = async (req, res) => {
+  try {
+    console.log("Hotel Cancel Status request:", JSON.stringify(req.body, null, 2));
+    const { EndUserIp, TokenId, ChangeRequestId } = req.body;
+
+    //  validate required fields
+    const missing = [];
+    if (!EndUserIp) missing.push("EndUserIp");
+    if (!TokenId) missing.push("TokenId");
+    if (!ChangeRequestId) missing.push("ChangeRequestId");
+
+    if (missing.length > 0) {
+      return res.status(400).json({
+        success: false,
+        message: `Missing mandatory fields: ${missing.join(",")}`
+      });
+    }
+
+    // Build request body for TBO API
+    const requestBody = {
+      EndUserIp,
+      TokenId,
+      ChangeRequestId: Number(ChangeRequestId)
+    };
+
+    console.log("Sending to TBO GetChangeRequestStatus:", JSON.stringify(requestBody, null, 2));
+
+    // call TekTravels ApI
+
+    const resposne = await axios.post(
+      "https://hotelbe.tektravels.com/hotelservice.svc/rest/GetChangeRequestStatus",
+      requestBody,
+      {
+        headers: { "Content-Type": "application/json" },
+        timeout: 30000  // 30 seconds timeout
+      }
+    );
+    +
+      console.log("Hotel Cancel Status API Response:", JSON.stringify(resposne.data, null, 2));
+
+    // Return success response
+    return res.status(200).json({
+      success: true,
+      message: "Fetched hotel cancel status successfully",
+      data: resposne.data
+    });
+
+  } catch (error) {
+    console.error("Error in getHotelCancelStatus:", error.resposne?.data || error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "failed to fetch hotel cancel status",
+      error: error.resposne?.data || error.message
+    });
+  }
+};
+
+// const cityCategories = {
+//   mountain: ["Manali", "Shimla", "Leh", "Gulmarg", "Auli"],
+//   spiritual: ["Varanasi", "Rishikesh", "Haridwar", "Bodh Gaya", "Amritsar"],
+//   beach: ["Goa", "Kochi", "Puri", "Mumbai"],
+//   desert: ["Jaisalmer", "Bikaner", "Pushkar"],
+//   honeymoon: ["Goa", "Manali", "Shimla", "Kerala", "Udaipur"],
+// };
+
+// export const getFilteredCities = async (req, res) => {
+//   try {
+//     // Fetch city list from TBO
+//     const resposne = await axios.get(
+//       "https://api.tbotechnology.in/TBOHolidays_HotelAPI/CityList",
+//     );
+
+//     const cities = resposne.data?.Cities || [];
+
+//     //  categories cities
+//     const categorizedCities = {
+//       mountain: cities.filter((c) => 
+//       cityCategories.mountain.includes(c.CityName)
+//     ),
+//     spiritual: cities.filter((c) =>
+//       cityCategories.spiritual.includes(c.CityName)
+//     ),
+//     beach: cities.filter((c) => cityCategories.beach.includes(c.CityName)),
+//     desert: cities.filter((c) => cityCategories.desert.includes(c.CityName)),
+//     honeymoon: cities.filter((c) =>
+//     cityCategories.honeymoon.includes(c.CityName)
+//   ),
+//   };
+
+//   return res.status(200).json({
+//     success: true,
+//     totalCities: cities.length,
+//     categories: categorizedCities,
+//   });
+//   } catch (error) {
+//     console.error("City List Error:", error.message);
+//     return res.status(500).json({
+//       success: false,
+//       message: "Failed to fetch city list",
+//       error: error.message,
+//     });
+//   }
+// };
 
 
+// export const getFilteredCities = async (req, res) => {
+//   try {
+//     const response = await axios.post(
+//       "http://api.tbotechnology.in/TBOHolidays_HotelAPI/CityList",
+//       {
+//         " ClientId" : "ApiIntegrationNew",
+//         " UserName" : "SAFARIX",
+//         " Password" : "SAFARIX@123",
+//         "EndUserIp": "136.185.32.75" // Replace with your server/public IP
+//       },
+//       { headers: { "Content-Type": "application/json" } }
+//     );
+
+//     const cities = response.data?.Cities || response.data?.CityList || [];
+
+//     // ✅ Categorize dynamically
+//     const categorizedCities = {
+//       mountain: cities.filter(
+//         (c) => cityCategories.mountain.includes(c.Name) || cityCategories.mountain.includes(c.Code)
+//       ),
+//       spiritual: cities.filter(
+//         (c) => cityCategories.spiritual.includes(c.Name) || cityCategories.spiritual.includes(c.Code)
+//       ),
+//       beach: cities.filter(
+//         (c) => cityCategories.beach.includes(c.Name) || cityCategories.beach.includes(c.Code)
+//       ),
+//       desert: cities.filter(
+//         (c) => cityCategories.desert.includes(c.Name) || cityCategories.desert.includes(c.Code)
+//       ),
+//       honeymoon: cities.filter(
+//         (c) => cityCategories.honeymoon.includes(c.Name) || cityCategories.honeymoon.includes(c.Code)
+//       )
+//     };
+
+//     return res.status(200).json({
+//       success: true,
+//       totalCities: cities.length,
+//       categories: categorizedCities
+//     });
+//   } catch (error) {
+//     console.error("City List Error:", error.message);
+//     return res.status(500).json({
+//       success: false,
+//       message: "Failed to fetch city list",
+//       error: error.message
+//     });
+//   }
+// };
 
 
+// export const getFilteredCities = async (req, res) => {
+//   try {
+//     // ✅ Call TBO CityList API
+//     const response = await axios.post(
+//       "http://api.tbotechnology.in/TBOHolidays_HotelAPI/CityList",
+//       {
+//         ClientId: "ApiIntegrationNew",
+//         UserName: "SAFARIX",
+//         Password: "SAFARIX@123",
+//         EndUserIp: "136.185.32.75", // Replace with server/public IP
+//       },
+//       { headers: { "Content-Type": "application/json" } }
+//     );
+
+//     const cities = response.data?.Cities || response.data?.CityList || [];
+
+//     // ✅ Categorize cities (for now just returning full list in categories)
+//     let mountain = cities.filter((c) =>
+//       ["Manali", "Shimla", "Leh", "Darjeeling"].some((name) =>
+//         c.Name?.toLowerCase().includes(name.toLowerCase())
+//       )
+//     );
+
+//     // 👉 Manually add Darjeeling if not present
+//     const darjeeling = {
+//       Code: "116264",
+//       Name: "Darjeeling,   West Bengal",
+//     };
+//     if (!mountain.some((c) => c.Code === darjeeling.Code)) {
+//       mountain.push(darjeeling);
+//     }
+
+//     const categorizedCities = {
+//       mountain,
+//       spiritual: [],
+//       beach: [],
+//       desert: [],
+//       honeymoon: [],
+//     };
+
+//     return res.status(200).json({
+//       success: true,
+//       totalCities: cities.length,
+//       categories: categorizedCities,
+//     });
+//   } catch (error) {
+//     console.error("City List Error:", error.message);
+//     return res.status(500).json({
+//       success: false,
+//       message: "Failed to fetch city list",
+//       error: error.message,
+//     });
+//   }
+// };
 
 
+// export const getFilteredCities = async (req, res) => {
+//   try {
+//     // ✅ Call TBO CityList API
+//     const response = await axios.post(
+//       "http://api.tbotechnology.in/TBOHolidays_HotelAPI/CityList",
+//       {
+//         ClientId: "ApiIntegrationNew",
+//         UserName: "SAFARIX",
+//         Password: "SAFARIX@123",
+//         EndUserIp: "136.185.32.75", // Replace with server/public IP
+//       },
+//       { headers: { "Content-Type": "application/json" } }
+//     );
+
+//     const cities = response.data?.Cities || response.data?.CityList || [];
+
+//     // ✅ Default mapping for 8 cities
+//     const cityMapping = {
+//       mountain: ["Manali", "Shimla", "Leh", "Darjeeling"],
+//       beach: ["Goa", "Kochi"],
+//       spiritual: ["Varanasi", "Haridwar"],
+//       desert: ["Jaisalmer"],
+//       honeymoon: ["Udaipur"],
+//     };
+
+//     // ✅ Categorize cities
+//     const categorizedCities = {
+//       mountain: [],
+//       beach: [],
+//       spiritual: [],
+//       desert: [],
+//       honeymoon: [],
+//     };
+
+//     for (let [category, names] of Object.entries(cityMapping)) {
+//       categorizedCities[category] = cities.filter((c) =>
+//         names.some((name) =>
+//           c.Name?.toLowerCase().includes(name.toLowerCase())
+//         )
+//       );
+//     }
+
+//     // 👉 Ensure Darjeeling is in mountain list
+//     const darjeeling = { Code: "116264", Name: "Darjeeling,   West Bengal" };
+//     if (!categorizedCities.mountain.some((c) => c.Code === darjeeling.Code)) {
+//       categorizedCities.mountain.push(darjeeling);
+//     }
+
+//     // ✅ Limit to max 8 cities overall
+//     const limitedCategories = {};
+//     let count = 0;
+//     for (let [key, arr] of Object.entries(categorizedCities)) {
+//       if (count >= 8) {
+//         limitedCategories[key] = [];
+//       } else {
+//         const remaining = 8 - count;
+//         limitedCategories[key] = arr.slice(0, remaining);
+//         count += limitedCategories[key].length;
+//       }
+//     }
+
+//     return res.status(200).json({
+//       success: true,
+//       totalCities: cities.length,
+//       categories: limitedCategories,
+//     });
+//   } catch (error) {
+//     console.error("City List Error:", error.message);
+//     return res.status(500).json({
+//       success: false,
+//       message: "Failed to fetch city list",
+//       error: error.message,
+//     });
+//   }
+// };
+
+// export const syncCities = async (req, res) => {
+//   try {
+//     const response = await axios.post(
+//       "http://api.tbotechnology.in/TBOHolidays_HotelAPI/CityList",
+//       {
+//         ClientId: process.env.TBO_CLIENT_ID,
+//         UserName: process.env.TBO_USERNAME,
+//         Password: process.env.TBO_PASSWORD
+//       },
+//       { headers: { "Content-Type": "application/json" } }
+//     );
+
+//     if (!response.data || !response.data.CityList) {
+//       return res.status(400).json({ success: false, message: "Invalid response from TBO API" });
+//     }
+
+//     const cities = response.data.CityList;
+
+//     for (const city of cities) {
+//       const category = categorizeCity(city.Name);
+//       await City.upsert({
+//         code: city.Code,
+//         name: city.Name,
+//         category
+//       });
+//     }
+
+//     return res.json({ success: true, message: "Cities synced successfully" });
+//   } catch (err) {
+//     console.error("Error syncing cities:", err.message);
+//     return res.status(500).json({ success: false, message: "Error syncing cities", error: err.message });
+//   }
+// };
 
 
+export const getUserBookingDetails = async (req, res) => {
+  try {
+    const { userId } = req.params;
 
+    if (!userId) {
+      return res.status(400).json({
+        success: false,
+        message: "userId is required",
+      });
+    }
 
+    // Fetch all bookings and include payment details
+    const userBookings = await bookings.findAll({
+      where: { userId },
+      include: [
+        {
+          model: payments,
+          required: false, // so even if payment not exists, booking still comes
+        },
+      ],
+      order: [["createdAt", "DESC"]],
+    });
 
+    if (!userBookings.length) {
+      return res.status(404).json({
+        success: false,
+        message: "No bookings found for this user",
+      });
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return res.status(200).json({
+      success: true,
+      totalBookings: userBookings.length,
+      data: userBookings,
+    });
+  } catch (error) {
+    console.error("getUserBookingDetails:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Internal Server Error",
+    });
+  }
+};

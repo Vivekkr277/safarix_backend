@@ -14,22 +14,27 @@
                 <table id="userTable" class="display table table-striped">
                     <thead>
                         <tr>
-                            <th>Index</th>
+                            <th>#</th>
                             <th>Image</th>
                             <th>Title</th>
+                            <th>Action</th> <!-- Added Action column -->
                         </tr>
                     </thead>
                     <tbody>
                         {{#each banners}}
                         <tr>
-                            <td>{{@index}}</td>
+                           <td>{{inc @index}}</td>
                             <td>
                                 <img src="/banner/images/{{this.image}}" alt="Banner" style="height: 60px;">
                             </td>
                             <td>{{this.title}}</td>
                             <td>
-                                <form method="POST" action="/users/{{this.id}}?_method=DELETE"
-                                    onsubmit="return confirm('Delete this user?');">
+                                  <form method="GET" action="/banner/edit/{{this.id}}"
+                                            style="display:inline;">
+                                            <button type="submit" class="btn btn-sm btn-primary mb-1">Edit</button>
+                                        </form>
+                                <form method="POST" action="/banner/delete/{{this.id}}"
+                                    onsubmit="return confirm('Delete this banner?');">
                                     <button type="submit" class="btn btn-danger btn-sm">Delete</button>
                                 </form>
                             </td>

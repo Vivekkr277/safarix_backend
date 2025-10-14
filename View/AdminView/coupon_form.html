@@ -1,0 +1,62 @@
+{{> adminheader admin=admin}}
+{{> adminsidebar}}
+
+<main id="main" class="main">
+    <div class="pagetitle">
+        <h1>Add Coupon</h1>
+    </div>
+    <section class="section">
+        <div class="row">
+            <div class="col-lg-6">
+                <form method="POST" action="/createcoupon">
+                    <div class="mb-3">
+                        <label>Coupon Code</label>
+                        <input type="text" name="code" class="form-control" placeholder="Enter coupon code" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Discount Type</label>
+                        <select name="discountType" class="form-control" required>
+                            <option value="">-- Select Type --</option>
+                            <option value="percentage">Percentage (%)</option>
+                            <option value="fixed">Fixed Amount</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Discount Value</label>
+                        <input type="number" name="discountValue" class="form-control" placeholder="Enter discount value" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Minimum Purchase Amount</label>
+                        <input type="number" name="minPurchase" class="form-control" placeholder="Enter minimum purchase amount">
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Start Date</label>
+                        <input type="date" name="startDate" class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label>End Date</label>
+                        <input type="date" name="endDate" class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Status</label>
+                        <select name="status" class="form-control" required>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-success">Add Coupon</button>
+                    
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+
+{{> adminfooter}}

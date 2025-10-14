@@ -1,0 +1,32 @@
+{{> adminheader admin=admin}}
+{{> adminsidebar}}
+
+<main id="main" class="main">
+    <div class="pagetitle">
+        <h1>Edit Banner</h1>
+    </div>
+    <section class="section">
+        <div class="row">
+            <div class="col-lg-6">
+                <form method="POST" action="/banner/update/{{banner.id}}" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label>Title</label>
+                        <input type="text" name="title" class="form-control" value="{{banner.title}}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Image</label>
+                        {{#if banner.image}}
+                        <div>
+                            <img src="/banner/images/{{banner.image}}" alt="Banner Image" width="100" height="60" />
+                        </div>
+                        {{/if}}
+                        <input type="file" name="image" class="form-control">
+                    </div>
+                    <button type="submit" class="btn btn-success">Update Banner</button>
+                    <a href="/banner/list" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+{{> adminfooter}}

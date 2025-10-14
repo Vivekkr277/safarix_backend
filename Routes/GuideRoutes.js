@@ -1,8 +1,17 @@
 import express from 'express'
 const GuideRoute = express.Router();
 
-import {guidelogin} from '../Controllers/Guide_Controller.js'
+import { markGuideUnavailable,addCareerGuide,rejectCareerGuide} from '../Controllers/Guide_Controller.js'
+import uploadGuide from '../Middlewares/fileupload/multerGuide.js';
+// GuideRoute.get('/',guidelogin);
 
-GuideRoute.get('/',guidelogin);
+GuideRoute.post('/:guideId/unavailable', markGuideUnavailable);
+
+
+
+// GuideRoute.post('/career-guide', addCareerGuide);
+GuideRoute.post('/careerguides/:id/reject', rejectCareerGuide);
+
+GuideRoute.post('/career-guide', uploadGuide.single('profileImage'), addCareerGuide);
 
 export default GuideRoute;

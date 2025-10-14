@@ -1,0 +1,49 @@
+{{> adminheader admin=admin}}
+{{> adminsidebar}}
+
+<main id="main" class="main">
+    <div class="pagetitle">
+        <h1>Edit Guide Unavailability</h1>
+    </div>
+
+    {{#if error}}<div class="alert alert-danger">{{error}}</div>{{/if}}
+    {{#if success}}<div class="alert alert-success">{{success}}</div>{{/if}}
+
+    <section class="section">
+        <div class="row">
+            <div class="col-lg-6">
+                <form action="/guide/unavailable/{{unavailability.id}}/update" method="POST">
+                    <div class="form-group">
+                        <label for="guideId">Guide</label>
+                         <input type="text" name="fullName" value="{{unavailability.guide.fullName}}" class="form-control"
+                            required>
+                       
+
+                    </div>
+
+                    <div class="form-group">
+                        <label for="startDate">Start Date</label>
+                        <input type="date" name="startDate" value="{{unavailability.startDate}}" class="form-control"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="endDate">End Date</label>
+                        <input type="date" name="endDate" value="{{unavailability.endDate}}" class="form-control"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reason">Reason</label>
+                        <textarea name="reason" class="form-control" required>{{unavailability.reason}}</textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Update</button>
+                </form>
+
+            </div>
+        </div>
+    </section>
+</main>
+
+{{> adminfooter}}

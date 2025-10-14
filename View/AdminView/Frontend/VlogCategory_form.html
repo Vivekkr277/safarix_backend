@@ -1,0 +1,76 @@
+{{> adminheader admin=admin}}
+
+{{> adminsidebar}}
+
+<main id="main" class="main">
+
+    <div class="pagetitle">
+        <h1>Add Blog Categories</h1>
+    </div>
+
+    <section class="section">
+        <div class="row">
+            <div class="col-lg-8">
+
+                {{#if error}}
+                <div class="alert alert-danger">{{error}}</div>
+                {{/if}}
+
+                {{#if success}}
+                <div class="alert alert-success">{{success}}</div>
+                {{/if}}
+
+                <form action="/vlogcategory/add" method="POST">
+
+                    <div id="vlogCategoryRepeater">
+
+                        <div class="vlog-category-group mb-4 border p-3 rounded">
+
+                            <div class="mb-3">
+                                <label class="form-label">Category Name</label>
+                                <input type="text" class="form-control" name="name[]" required>
+                            </div>
+
+                            <!-- <div class="mb-3">
+                                <label class="form-label">Description</label>
+                                <textarea class="form-control" name="description[]" rows="3" required></textarea>
+                            </div> -->
+
+                            <button type="button" class="btn btn-danger remove-category">Remove</button>
+                        </div>
+                    </div>
+
+                    <button type="button" id="addCategoryBtn" class="btn btn-secondary mb-3">+ Add More</button>
+                    <br>
+                    <button type="submit" class="btn btn-primary">Submit Categories</button>
+
+                </form>
+
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<script>
+    const vlogCategoryContainer = document.getElementById("vlogCategoryRepeater");
+    const addCategoryBtn = document.getElementById("addCategoryBtn");
+
+    addCategoryBtn.addEventListener("click", () => {
+        const clone = vlogCategoryContainer.firstElementChild.cloneNode(true);
+        clone.querySelectorAll("input, textarea").forEach(field => field.value = "");
+        vlogCategoryContainer.appendChild(clone);
+    });
+
+    vlogCategoryContainer.addEventListener("click", (e) => {
+        if (e.target.classList.contains("remove-category")) {
+            if (vlogCategoryContainer.childElementCount > 1) {
+                e.target.closest(".vlog-category-group").remove();
+            } else {
+                alert("At least one category is required.");
+            }
+        }
+    });
+</script>
+
+{{> adminfooter}}

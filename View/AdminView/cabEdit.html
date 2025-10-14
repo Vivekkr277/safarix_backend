@@ -1,0 +1,50 @@
+{{> adminheader admin=admin}}
+{{> adminsidebar}}
+
+<main id="main" class="main">
+    <div class="pagetitle">
+        <h1>Edit Cab</h1>
+    </div>
+    <section class="section">
+        <div class="row">
+            <div class="col-lg-6">
+                <form method="POST" action="/cab/update/{{cab.cabId}}" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label>Cab Type</label>
+                        <input type="text" name="cabtype" class="form-control" value="{{cab.cabtype}}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Seats</label>
+                        <input type="number" name="cabseats" class="form-control" value="{{cab.cabseats}}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Cab Number</label>
+                        <input type="text" name="cabnumber" class="form-control" value="{{cab.cabnumber}}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Price per KM</label>
+                        <input type="number" step="0.01" name="price_per_km" class="form-control"
+                            value="{{cab.price_per_km}}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Price per Day</label>
+                        <input type="number" step="0.01" name="price_per_day" class="form-control"
+                            value="{{cab.price_per_day}}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Image</label>
+                        {{#if cab.imagePath}}
+                        <div>
+                            <img src="/cab/images/{{cab.imagePath}}" alt="Cab Image" width="100" height="60" />
+                        </div>
+                        {{/if}}
+                        <input type="file" name="image" class="form-control">
+                    </div>
+                    <button type="submit" class="btn btn-success">Update Cab</button>
+                    <a href="/cab/list" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+{{> adminfooter}}

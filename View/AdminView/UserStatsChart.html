@@ -1,0 +1,85 @@
+<!-- Add this before your chart script -->
+<script id="yearly-data" type="application/json">
+  {{{json yearlyStats}}}
+</script>
+<script id="monthly-data" type="application/json">
+  {{{json monthlyStats}}}
+</script>
+
+<script>
+  try {
+    // ✅ Parse the JSON safely from <script> tags
+    const yearlyStats = JSON.parse(document.getElementById('yearly-data').textContent);
+    const monthlyStats = JSON.parse(document.getElementById('monthly-data').textContent);
+
+    const yearlyLabels = yearlyStats.map(stat => stat.year);
+    const yearlyCounts = yearlyStats.map(stat => stat.count);
+
+    const monthlyLabels = monthlyStats.map(stat => {
+      const date = new Date();
+      date.setMonth(stat.month - 1); // month is 1-indexed
+      return date.toLocaleString('default', { month: 'long' });
+    });
+    const monthlyCounts = monthlyStats.map(stat => stat.count);
+
+    // 🔷 Monthly Line Chart
+    new Chart(document.getElementById('monthlyChart').getContext('2d'), {
+      type: 'line',
+      data: {
+        labels: monthlyLabels,
+        datasets: [{
+          label: 'Users Registered (Monthly)',
+          data: monthlyCounts,
+          fill: false,
+          borderColor: 'rgba(75, 192, 192, 1)',
+          backgroundColor: 'rgba(75, 192, 192, 0.2)',
+          tension: 0.4
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: true },
+          title: { display: true, text: 'Monthly User Registrations' }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { precision: 0 }
+          }
+        }
+      }
+    });
+
+    // 🔷 Yearly Bar Chart
+    new Chart(document.getElementById('yearlyChart').getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: yearlyLabels,
+        datasets: [{
+          label: 'Users Registered (Yearly)',
+          data: yearlyCounts,
+          backgroundColor: 'rgba(54, 162, 235, 0.6)',
+          borderColor: 'rgba(54, 162, 235, 1)',
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: true },
+          title: { display: true, text: 'Yearly User Registrations' }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { precision: 0 }
+          }
+        }
+      }
+    });
+
+  } catch (error) {
+    console.error("Chart rendering error:", error);
+  }
+</script>

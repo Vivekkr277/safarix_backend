@@ -14,20 +14,25 @@
                 <table id="userTable" class="display table table-striped">
                     <thead>
                         <tr>
-                            <th>Index</th>
+                            <th>#</th>
                             <th>Question</th>
                             <th>Answer</th>
+                            <th>Action</th> <!-- Added Action column -->
                         </tr>
                     </thead>
                     <tbody>
                         {{#each faqs}}
                         <tr>
-                            <td>{{@index}}</td>
+                           <td>{{inc @index}}</td>
                             <td>{{this.question}}</td>
                             <td>{{this.answer}}</td>
                             <td>
-                                <form method="POST" action="/users/{{this.id}}?_method=DELETE"
-                                    onsubmit="return confirm('Delete this user?');">
+                                 <form method="GET" action="/faq/edit/{{this.id}}"
+                                            style="display:inline;">
+                                            <button type="submit" class="btn btn-sm btn-primary mb-1">Edit</button>
+                                        </form>
+                                <form method="POST" action="/faq/delete/{{this.id}}"
+                                    onsubmit="return confirm('Delete this FAQ?');">
                                     <button type="submit" class="btn btn-danger btn-sm">Delete</button>
                                 </form>
                             </td>

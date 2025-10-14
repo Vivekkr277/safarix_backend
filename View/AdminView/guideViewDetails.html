@@ -1,0 +1,172 @@
+{{> adminheader admin=admin}}
+{{> adminsidebar}}
+
+<main id="main" class="main">
+    <div class="pagetitle">
+        <h1>Guide Details</h1>
+    </div>
+
+    <section class="section">
+        <div class="row">
+            <div class="col-lg-12">
+
+                <!-- Profile Image -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h3 class="card-title">Profile Image</h3>
+                    </div>
+                    <div class="card-body text-center">
+                        <img src="/uploads/guides/{{guide.profileImage}}" alt="{{guide.fullName}}"
+                            class="img-fluid rounded" style="max-width:200px;">
+                    </div>
+                </div>
+
+                <!-- Personal Information -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h3 class="card-title">Personal Information</h3>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Full Name:</strong> {{guide.fullName}}</p>
+                        <p><strong>Email Address:</strong> {{guide.emailAddress}}</p>
+                        <p><strong>Phone Number:</strong> {{guide.phoneNumber}}</p>
+                        <p><strong>Gender:</strong> {{guide.gender}}</p>
+                        <p><strong>Address:</strong> {{guide.address}}, {{guide.city}}, {{guide.state}},
+                            {{guide.country}}</p>
+                        <p><strong>Professional Summary:</strong> {{guide.professionalSummary}}</p>
+                    </div>
+                </div>
+
+                <!-- Work Experience -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h3 class="card-title">Work Experience</h3>
+                    </div>
+                    <div class="card-body">
+                        {{#each guide.workExperience}}
+                        <p>{{company}} - {{years}} year(s)</p>
+                        {{/each}}
+                    </div>
+                </div>
+
+                <!-- Certifications -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h3 class="card-title">Certifications</h3>
+                    </div>
+                    <div class="card-body">
+                        {{#each guide.certifications}}
+                        <p>{{name}} - {{year}}</p>
+                        {{/each}}
+                    </div>
+                </div>
+
+                <!-- Language Proficiency -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h3 class="card-title">Language Proficiency</h3>
+                    </div>
+                    <div class="card-body">
+                        {{#each guide.languageProficiency}}
+                        <p>{{language}} - {{fluency}}</p>
+                        {{/each}}
+                    </div>
+                </div>
+
+                <!-- Education -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h3 class="card-title">Education</h3>
+                    </div>
+                    <div class="card-body">
+                        {{#each guide.education}}
+                        <p>{{degree}} - {{year}}</p>
+                        {{/each}}
+                    </div>
+                </div>
+
+                <!-- Tour Specializations -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h3 class="card-title">Tour Specializations</h3>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Types of Tours:</strong> {{#each guide.typesOfTours}}{{this}}{{#unless @last}},
+                            {{/unless}}{{/each}}</p>
+                        <p><strong>Other Tour Type:</strong> {{guide.otherTourType}}</p>
+                        <p><strong>Destinations Guided:</strong> {{#each guide.destinationsGuided}}{{this}}{{#unless
+                            @last}}, {{/unless}}{{/each}}</p>
+                        <p><strong>Group Sizes Managed:</strong> {{guide.groupSizesManaged}}</p>
+                    </div>
+                </div>
+
+                <!-- Skill Ratings -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h3 class="card-title">Skill Ratings</h3>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>History & Culture Knowledge:</strong> {{guide.historyCultureRating}}</p>
+                        <p><strong>Navigation Skills:</strong> {{guide.navigationRating}}</p>
+                        <p><strong>Communication Skills:</strong> {{guide.communicationRating}}</p>
+                        <p><strong>Problem Solving Skills:</strong> {{guide.problemSolvingRating}}</p>
+                    </div>
+                </div>
+
+                <!-- Availability & Preferences -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h3 class="card-title">Availability & Preferences</h3>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Available Days:</strong> {{#each guide.availability}}{{this}}{{#unless @last}},
+                            {{/unless}}{{/each}}</p>
+                        <p><strong>Preferred Locations:</strong> {{#each guide.preferredLocations}}{{this}}{{#unless
+                            @last}}, {{/unless}}{{/each}}</p>
+                    </div>
+                </div>
+
+                <!-- References -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h3 class="card-title">References</h3>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Reference 1:</strong> {{guide.reference1.name}} - {{guide.reference1.contact}}</p>
+                        <p><strong>Reference 2:</strong> {{guide.reference2.name}} - {{guide.reference2.contact}}</p>
+                    </div>
+                </div>
+
+                <!-- Additional Info & ID Proof -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h3 class="card-title">Additional Info & Identification</h3>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Additional Info:</strong> {{guide.additionalInfo}}</p>
+                        <p><strong>ID Proof:</strong> {{guide.idProofType}} - {{guide.idProofNumber}}</p>
+                        <p><strong>Can Drive:</strong> {{#if guide.canDrive}}Yes{{else}}No{{/if}}</p>
+                        {{#if guide.driverLicense}}
+                        <p><strong>Driver License:</strong> {{guide.driverLicense}}</p>
+                        {{/if}}
+                        <p><strong>Status:</strong> {{guide.status}}</p>
+                    </div>
+                </div>
+
+                <!-- Timestamps -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h3 class="card-title">Timestamps</h3>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Created At:</strong> {{guide.createdAt}}</p>
+                        <p><strong>Updated At:</strong> {{guide.updatedAt}}</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+</main>
+
+{{> adminfooter}}

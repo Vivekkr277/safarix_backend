@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
 
-    <title>Sahitya Classes</title>
+    <title>Safarix</title>
     <meta content="" name="description">
     <meta content="" name="keywords">
 
@@ -46,6 +46,19 @@
             <!-- ...existing code... -->
 <div class="login-box">
     <h2 class="logo">SAFARI_X_JOURNEYS</h2>
+     {{#if error}}
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+      {{error}}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  {{/if}}
+
+  {{#if success}}
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+      {{success}}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  {{/if}}
     <form id="AdminProfile" action="/adminlogin" method="POST">
         <input type="email" name="email" placeholder="E-mail Address" required>
         <input type="password" name="password" placeholder="Password" required>

@@ -1,0 +1,658 @@
+{{> adminheader admin=admin}}
+{{> adminsidebar}}
+
+<main id="main" class="main">
+  <div class="pagetitle">
+    <h1>Edit Guide</h1>
+  </div>
+
+  <section class="section">
+    <div class="row">
+      <div class="col-lg-12">
+
+        {{#if error}}
+        <div class="alert alert-danger">{{error}}</div>
+        {{/if}}
+        {{#if success}}
+        <div class="alert alert-success">{{success}}</div>
+        {{/if}}
+
+        <form action="/guide/update/{{guide.guideId}}" method="POST" enctype="multipart/form-data">
+          <!-- Personal Information Section -->
+          <div class="card mb-4">
+            <div class="card-header">
+              <h3 class="card-title">Personal Information</h3>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Full Name</label>
+                  <input type="text" class="form-control" name="fullName" value="{{guide.fullName}}" required />
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Email Address</label>
+                  <input type="email" class="form-control" name="emailAddress" value="{{guide.emailAddress}}"
+                    required />
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Phone Number</label>
+                  <input type="tel" class="form-control" name="phoneNumber" value="{{guide.phoneNumber}}" required />
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Gender</label>
+                  <select class="form-control" name="gender" required>
+                    <option value="">-- Select Gender --</option>
+                    <option value="Male" {{#if (eq guide.gender "Male" )}}selected{{/if}}>Male</option>
+                    <option value="Female" {{#if (eq guide.gender "Female" )}}selected{{/if}}>Female</option>
+                    <option value="Other" {{#if (eq guide.gender "Other" )}}selected{{/if}}>Other</option>
+                  </select>
+                </div>
+
+                <div class="col-12 mb-3">
+                  <label class="form-label">Address</label>
+                  <input type="text" class="form-control" name="address" value="{{guide.address}}" required />
+                </div>
+
+                <div class="col-md-4 mb-3">
+                  <label class="form-label">City</label>
+                  <input type="text" class="form-control" name="city" value="{{guide.city}}" required />
+                </div>
+
+                <div class="col-md-4 mb-3">
+                  <label class="form-label">State</label>
+                  <input type="text" class="form-control" name="state" value="{{guide.state}}" required />
+                </div>
+
+                <div class="col-md-4 mb-3">
+                  <label class="form-label">Country</label>
+                  <input type="text" class="form-control" name="country" value="{{guide.country}}" required />
+                </div>
+
+                <div class="col-md-12 mb-3">
+                  <label class="form-label">Professional Summary</label>
+                  <textarea class="form-control" name="professionalSummary"
+                    required>{{guide.professionalSummary}}</textarea>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Profile Image</label>
+                  <input type="file" class="form-control" name="profileImage" accept="image/*" />
+                  {{#if guide.profileImage}}
+                  <img src="/uploads/guides/{{guide.profileImage}}" alt="Profile Image" width="100" class="mt-2" />
+                  {{/if}}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Work Experience Section -->
+          <div class="card mb-4">
+            <div class="card-header">
+              <h3 class="card-title">Work Experience</h3>
+            </div>
+            <div class="card-body">
+              <div id="workExperienceSection">
+                {{#each guide.workExperience}}
+                <div class="row repeater-item mb-3">
+                  <div class="col-md-5">
+                    <label class="form-label">Company</label>
+                    <input type="text" class="form-control" name="workExperience[{{@index}}][company]"
+                      value="{{this.company}}" required />
+                  </div>
+                  <div class="col-md-5">
+                    <label class="form-label">Years</label>
+                    <input type="number" class="form-control" name="workExperience[{{@index}}][years]"
+                      value="{{this.years}}" required />
+                  </div>
+                  <div class="col-md-2 d-flex align-items-end">
+                    <button type="button" class="btn btn-danger btn-sm"
+                      onclick="this.parentElement.parentElement.remove()">Remove</button>
+                  </div>
+                </div>
+                {{/each}}
+              </div>
+              <button type="button" class="btn btn-secondary" onclick="addWorkExperience()">+ Add Experience</button>
+            </div>
+          </div>
+
+          <!-- Certifications Section -->
+          <div class="card mb-4">
+            <div class="card-header">
+              <h3 class="card-title">Certifications</h3>
+            </div>
+            <div class="card-body">
+              <div id="certificationsSection">
+                {{#each guide.certifications}}
+                <div class="row repeater-item mb-3">
+                  <div class="col-md-5">
+                    <label class="form-label">Certification Name</label>
+                    <input type="text" class="form-control" name="certifications[{{@index}}][name]"
+                      value="{{this.name}}" required />
+                  </div>
+                  <div class="col-md-5">
+                    <label class="form-label">Year Obtained</label>
+                    <input type="number" class="form-control" name="certifications[{{@index}}][year]"
+                      value="{{this.year}}" required />
+                  </div>
+                  <div class="col-md-2 d-flex align-items-end">
+                    <button type="button" class="btn btn-danger btn-sm"
+                      onclick="this.parentElement.parentElement.remove()">Remove</button>
+                  </div>
+                </div>
+                {{/each}}
+              </div>
+              <button type="button" class="btn btn-secondary" onclick="addCertification()">+ Add Certification</button>
+            </div>
+          </div>
+
+          <!-- Language Proficiency Section -->
+          <div class="card mb-4">
+            <div class="card-header">
+              <h3 class="card-title">Language Proficiency</h3>
+            </div>
+            <div class="card-body">
+              <div id="languageProficiencySection">
+                {{#each guide.languageProficiency}}
+                <div class="row repeater-item mb-3">
+                  <div class="col-md-5">
+                    <label class="form-label">Language</label>
+                    <input type="text" class="form-control" name="languageProficiency[{{@index}}][language]"
+                      value="{{this.language}}" required />
+                  </div>
+                  <div class="col-md-5">
+                    <label class="form-label">Fluency Level</label>
+                    <select class="form-control" name="languageProficiency[{{@index}}][fluency]" required>
+                      <option value="">Select fluency</option>
+                      <option value="Fluent" {{#if (eq this.fluency "Fluent" )}}selected{{/if}}>Fluent</option>
+                      <option value="Proficient" {{#if (eq this.fluency "Proficient" )}}selected{{/if}}>Proficient
+                      </option>
+                      <option value="Intermediate" {{#if (eq this.fluency "Intermediate" )}}selected{{/if}}>Intermediate
+                      </option>
+                      <option value="Basic" {{#if (eq this.fluency "Basic" )}}selected{{/if}}>Basic</option>
+                    </select>
+                  </div>
+                  <div class="col-md-2 d-flex align-items-end">
+                    <button type="button" class="btn btn-danger btn-sm"
+                      onclick="this.parentElement.parentElement.remove()">Remove</button>
+                  </div>
+                </div>
+                {{/each}}
+              </div>
+              <button type="button" class="btn btn-secondary" onclick="addLanguage()">+ Add Language</button>
+            </div>
+          </div>
+
+          <!-- Education Section -->
+          <div class="card mb-4">
+            <div class="card-header">
+              <h3 class="card-title">Education</h3>
+            </div>
+            <div class="card-body">
+              <div id="educationSection">
+                {{#each guide.education}}
+                <div class="row repeater-item mb-3">
+                  <div class="col-md-5">
+                    <label class="form-label">Degree</label>
+                    <input type="text" class="form-control" name="education[{{@index}}][degree]" value="{{this.degree}}"
+                      required />
+                  </div>
+                  <div class="col-md-5">
+                    <label class="form-label">Year</label>
+                    <input type="number" class="form-control" name="education[{{@index}}][year]" value="{{this.year}}"
+                      required />
+                  </div>
+                  <div class="col-md-2 d-flex align-items-end">
+                    <button type="button" class="btn btn-danger btn-sm"
+                      onclick="this.parentElement.parentElement.remove()">Remove</button>
+                  </div>
+                </div>
+                {{/each}}
+              </div>
+              <button type="button" class="btn btn-secondary" onclick="addEducation()">+ Add Education</button>
+            </div>
+          </div>
+
+          <!-- Tour Specializations Section -->
+          <div class="card mb-4">
+            <div class="card-header">
+              <h3 class="card-title">Tour Specializations</h3>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Types of Tours You Can Guide</label>
+                  <select class="form-control" name="typesOfTours[]" multiple required>
+                    <option value="Adventure" {{#if (contains guide.typesOfTours "Adventure" )}}selected{{/if}}>
+                      Adventure</option>
+                    <option value="Cultural" {{#if (contains guide.typesOfTours "Cultural" )}}selected{{/if}}>Cultural
+                    </option>
+                    <option value="Historical" {{#if (contains guide.typesOfTours "Historical" )}}selected{{/if}}>
+                      Historical</option>
+                    <option value="Wildlife" {{#if (contains guide.typesOfTours "Wildlife" )}}selected{{/if}}>Wildlife
+                    </option>
+                    <option value="Culinary" {{#if (contains guide.typesOfTours "Culinary" )}}selected{{/if}}>Culinary
+                    </option>
+                  </select>
+                  <small class="form-text text-muted">Hold down Ctrl (Windows) or Cmd (Mac) to select multiple
+                    options.</small>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Other Tour Type (if not listed above)</label>
+                  <input type="text" class="form-control" name="otherTourType" value="{{guide.otherTourType}}" />
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Destinations You've Guided Before</label>
+                  <select class="form-control" name="destinationsGuided[]" multiple required>
+                    <option value="Delhi" {{#if (contains guide.destinationsGuided "Delhi" )}}selected{{/if}}>Delhi
+                    </option>
+                    <option value="Rajasthan" {{#if (contains guide.destinationsGuided "Rajasthan" )}}selected{{/if}}>
+                      Rajasthan</option>
+                    <option value="Agra" {{#if (contains guide.destinationsGuided "Agra" )}}selected{{/if}}>Agra
+                    </option>
+                    <option value="Mumbai" {{#if (contains guide.destinationsGuided "Mumbai" )}}selected{{/if}}>Mumbai
+                    </option>
+                    <option value="Goa" {{#if (contains guide.destinationsGuided "Goa" )}}selected{{/if}}>Goa</option>
+                    <option value="Kerala" {{#if (contains guide.destinationsGuided "Kerala" )}}selected{{/if}}>Kerala
+                    </option>
+                    <option value="Himachal Pradesh" {{#if (contains guide.destinationsGuided "Himachal Pradesh"
+                      )}}selected{{/if}}>Himachal Pradesh</option>
+                  </select>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Typical Group Sizes You've Managed</label>
+                  <input type="text" class="form-control" name="groupSizesManaged" value="{{guide.groupSizesManaged}}"
+                    required />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Skill Ratings Section -->
+          <div class="card mb-4">
+            <div class="card-header">
+              <h3 class="card-title">Skill Ratings</h3>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">History & Culture Knowledge (1-5)</label>
+                  <select class="form-control" name="historyCultureRating" required>
+                    {{#each (array 1 2 3 4 5)}}
+                    <option value="{{this}}" {{#if (eq ../guide.historyCultureRating this)}}selected{{/if}}>{{this}}
+                    </option>
+                    {{/each}}
+                  </select>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Navigation Skills (1-5)</label>
+                  <select class="form-control" name="navigationRating" required>
+                    {{#each (array 1 2 3 4 5)}}
+                    <option value="{{this}}" {{#if (eq ../guide.navigationRating this)}}selected{{/if}}>{{this}}
+                    </option>
+                    {{/each}}
+                  </select>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Communication Skills (1-5)</label>
+                  <select class="form-control" name="communicationRating" required>
+                    {{#each (array 1 2 3 4 5)}}
+                    <option value="{{this}}" {{#if (eq ../guide.communicationRating this)}}selected{{/if}}>{{this}}
+                    </option>
+                    {{/each}}
+                  </select>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Problem Solving Skills (1-5)</label>
+                  <select class="form-control" name="problemSolvingRating" required>
+                    {{#each (array 1 2 3 4 5)}}
+                    <option value="{{this}}" {{#if (eq ../guide.problemSolvingRating this)}}selected{{/if}}>{{this}}
+                    </option>
+                    {{/each}}
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Availability & Preferences Section -->
+          <div class="card mb-4">
+            <div class="card-header">
+              <h3 class="card-title">Availability & Preferences</h3>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-12 mb-3">
+                  <label class="form-label">Available Days</label>
+                  <div class="form-check d-flex flex-wrap gap-4">
+                    {{#each (array "Monday" "Tuesday" "Wednesday" "Thursday" "Friday" "Saturday" "Sunday")}}
+                    <div>
+                      <input class="form-check-input" type="checkbox" name="availability[days][]" value="{{this}}" {{#if
+                        (contains ../guide.availability this)}}checked{{/if}} id="day-{{@index}}">
+                      <label class="form-check-label" for="day-{{@index}}">{{this}}</label>
+                    </div>
+                    {{/each}}
+                  </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Preferred Locations to Guide</label>
+                  <select class="form-control" name="preferredLocations[]" multiple required>
+                    <option value="Delhi" {{#if (contains guide.preferredLocations "Delhi" )}}selected{{/if}}>Delhi
+                    </option>
+                    <option value="Rajasthan" {{#if (contains guide.preferredLocations "Rajasthan" )}}selected{{/if}}>
+                      Rajasthan</option>
+                    <option value="Agra" {{#if (contains guide.preferredLocations "Agra" )}}selected{{/if}}>Agra
+                    </option>
+                    <option value="Mumbai" {{#if (contains guide.preferredLocations "Mumbai" )}}selected{{/if}}>Mumbai
+                    </option>
+                    <option value="Goa" {{#if (contains guide.preferredLocations "Goa" )}}selected{{/if}}>Goa</option>
+                    <option value="Kerala" {{#if (contains guide.preferredLocations "Kerala" )}}selected{{/if}}>Kerala
+                    </option>
+                    <option value="Himachal Pradesh" {{#if (contains guide.preferredLocations "Himachal Pradesh"
+                      )}}selected{{/if}}>Himachal Pradesh</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- References Section -->
+          <div class="card mb-4">
+            <div class="card-header">
+              <h3 class="card-title">References</h3>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <!-- Reference 1 -->
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Reference 1 Name</label>
+                  <input type="text" class="form-control" name="reference1[name]" value="{{guide.reference1.name}}"
+                    required />
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Reference 1 Contact</label>
+                  <input type="text" class="form-control" id="reference1Contact" name="reference1[contact]"
+                    value="{{guide.reference1.contact}}" maxlength="10" required
+                    placeholder="Enter 10-digit contact number" />
+                  <small id="ref1Error" class="text-danger"></small>
+                </div>
+
+                <!-- Reference 2 -->
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Reference 2 Name</label>
+                  <input type="text" class="form-control" name="reference2[name]" value="{{guide.reference2.name}}"
+                    required />
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Reference 2 Contact</label>
+                  <input type="text" class="form-control" id="reference2Contact" name="reference2[contact]"
+                    value="{{guide.reference2.contact}}" maxlength="10" required
+                    placeholder="Enter 10-digit contact number" />
+                  <small id="ref2Error" class="text-danger"></small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Additional Info Section -->
+          <div class="card mb-4">
+            <div class="card-header">
+              <h3 class="card-title">Additional Information</h3>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-12 mb-3">
+                  <label class="form-label">Additional Info</label>
+                  <textarea class="form-control" name="additionalInfo">{{guide.additionalInfo}}</textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Identification Section -->
+          <div class="card mb-4">
+            <div class="card-header">
+              <h3 class="card-title">Identification</h3>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <!-- ID Proof Type -->
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">ID Proof Type</label>
+                  <select class="form-control" name="idProofType" id="idProofType" required>
+                    <option value="">Select</option>
+                    <option value="Aadhar Card" {{#if (eq guide.idProofType "Aadhar Card" )}}selected{{/if}}>
+                      Aadhar Card
+                    </option>
+                    <option value="PAN Card" {{#if (eq guide.idProofType "PAN Card" )}}selected{{/if}}>
+                      PAN Card
+                    </option>
+                  </select>
+                </div>
+
+                <!-- ID Proof Number -->
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">ID Proof Number</label>
+                  <input type="text" class="form-control" name="idProofNumber" id="idProofNumber"
+                    value="{{guide.idProofNumber}}" required placeholder="Enter ID number" />
+                  <small id="idProofError" class="text-danger"></small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Admin Section -->
+
+
+          <div class="mb-4">
+            <button type="submit" class="btn btn-primary">Update Guide</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  let workExpCount = {{ guide.workExperience.length }};
+  let certCount = {{ guide.certifications.length }};
+  let langCount = {{ guide.languageProficiency.length }};
+  let eduCount = {{ guide.education.length }};
+
+  function addWorkExperience() {
+    const container = document.getElementById("workExperienceSection");
+    const html = `
+  <div class="row repeater-item mb-3">
+    <div class="col-md-5">
+      <label class="form-label">Company</label>
+      <input type="text" class="form-control" name="workExperience[${workExpCount}][company]" required />
+    </div>
+    <div class="col-md-5">
+      <label class="form-label">Years</label>
+      <input type="number" class="form-control" name="workExperience[${workExpCount}][years]" required />
+    </div>
+    <div class="col-md-2 d-flex align-items-end">
+      <button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.parentElement.remove()">Remove</button>
+    </div>
+  </div>`;
+    container.insertAdjacentHTML('beforeend', html);
+    workExpCount++;
+  }
+
+  function addCertification() {
+    const container = document.getElementById("certificationsSection");
+    const html = `
+  <div class="row repeater-item mb-3">
+    <div class="col-md-5">
+      <label class="form-label">Certification Name</label>
+      <input type="text" class="form-control" name="certifications[${certCount}][name]" required />
+    </div>
+    <div class="col-md-5">
+      <label class="form-label">Year Obtained</label>
+      <input type="number" class="form-control" name="certifications[${certCount}][year]" required />
+    </div>
+    <div class="col-md-2 d-flex align-items-end">
+      <button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.parentElement.remove()">Remove</button>
+    </div>
+  </div>`;
+    container.insertAdjacentHTML('beforeend', html);
+    certCount++;
+  }
+
+  function addLanguage() {
+    const container = document.getElementById("languageProficiencySection");
+    const html = `
+  <div class="row repeater-item mb-3">
+    <div class="col-md-5">
+      <label class="form-label">Language</label>
+      <input type="text" class="form-control" name="languageProficiency[${langCount}][language]" required />
+    </div>
+    <div class="col-md-5">
+      <label class="form-label">Fluency Level</label>
+      <select class="form-control" name="languageProficiency[${langCount}][fluency]" required>
+        <option value="">Select fluency</option>
+        <option value="Fluent">Fluent</option>
+        <option value="Proficient">Proficient</option>
+        <option value="Intermediate">Intermediate</option>
+        <option value="Basic">Basic</option>
+      </select>
+    </div>
+    <div class="col-md-2 d-flex align-items-end">
+      <button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.parentElement.remove()">Remove</button>
+    </div>
+  </div>`;
+    container.insertAdjacentHTML('beforeend', html);
+    langCount++;
+  }
+
+  function addEducation() {
+    const container = document.getElementById("educationSection");
+    const html = `
+  <div class="row repeater-item mb-3">
+    <div class="col-md-5">
+      <label class="form-label">Degree</label>
+      <input type="text" class="form-control" name="education[${eduCount}][degree]" required />
+    </div>
+    <div class="col-md-5">
+      <label class="form-label">Year</label>
+      <input type="number" class="form-control" name="education[${eduCount}][year]" required />
+    </div>
+    <div class="col-md-2 d-flex align-items-end">
+      <button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.parentElement.remove()">Remove</button>
+    </div>
+  </div>`;
+    container.insertAdjacentHTML('beforeend', html);
+    eduCount++;
+  }
+  const idType = document.getElementById("idProofType");
+  const idNumber = document.getElementById("idProofNumber");
+  const idError = document.getElementById("idProofError");
+
+  // Function to apply validation dynamically
+  function validateIdProof() {
+    const type = idType.value;
+    const value = idNumber.value.trim();
+
+    if (type === "Aadhar Card") {
+      idNumber.setAttribute("maxlength", "12");
+      idNumber.placeholder = "Enter 12-digit Aadhar number";
+
+      // Allow only digits
+      idNumber.value = value.replace(/\D/g, "");
+
+      if (!/^\d{12}$/.test(idNumber.value)) {
+        idError.textContent = "Aadhar number must be exactly 12 digits.";
+      } else {
+        idError.textContent = "";
+      }
+    } else if (type === "PAN Card") {
+      idNumber.setAttribute("maxlength", "10");
+      idNumber.placeholder = "Enter 10-character PAN (e.g. ABCDE1234F)";
+
+      // Convert to uppercase automatically
+      idNumber.value = value.toUpperCase();
+
+      if (!/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(idNumber.value)) {
+        idError.textContent =
+          "PAN must be 10 characters (format: ABCDE1234F).";
+      } else {
+        idError.textContent = "";
+      }
+    } else {
+      idError.textContent = "";
+      idNumber.placeholder = "Enter ID number";
+    }
+  }
+
+  // On ID type change → clear input + update placeholder
+  idType.addEventListener("change", () => {
+    idNumber.value = "";
+    idError.textContent = "";
+    validateIdProof();
+  });
+
+  // Real-time validation
+  idNumber.addEventListener("input", validateIdProof);
+
+  // On page load → auto-apply if editing an existing guide
+  window.addEventListener("DOMContentLoaded", () => {
+    if (idType.value) {
+      validateIdProof();
+    }
+  });
+
+  // Final form validation before submission
+  document.querySelector("form").addEventListener("submit", (e) => {
+    validateIdProof();
+    if (idError.textContent) {
+      e.preventDefault();
+    }
+  });
+
+  // Utility: validate contact number
+  function validateContact(inputEl, errorEl) {
+    // Remove non-digit characters
+    inputEl.value = inputEl.value.replace(/\D/g, "");
+
+    if (!/^\d{10}$/.test(inputEl.value)) {
+      errorEl.textContent = "Contact number must be exactly 10 digits.";
+    } else {
+      errorEl.textContent = "";
+    }
+  }
+
+  const ref1 = document.getElementById("reference1Contact");
+  const ref2 = document.getElementById("reference2Contact");
+  const ref1Error = document.getElementById("ref1Error");
+  const ref2Error = document.getElementById("ref2Error");
+
+  // Real-time validation
+  ref1.addEventListener("input", () => validateContact(ref1, ref1Error));
+  ref2.addEventListener("input", () => validateContact(ref2, ref2Error));
+
+  // Initial validation on load (in case values pre-filled from DB)
+  window.addEventListener("DOMContentLoaded", () => {
+    validateContact(ref1, ref1Error);
+    validateContact(ref2, ref2Error);
+  });
+
+  // Prevent form submission if invalid
+  document.querySelector("form").addEventListener("submit", (e) => {
+    validateContact(ref1, ref1Error);
+    validateContact(ref2, ref2Error);
+
+    if (ref1Error.textContent || ref2Error.textContent) {
+      e.preventDefault();
+    }
+  });
+</script>
+{{> adminfooter}}

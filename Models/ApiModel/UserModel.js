@@ -2,6 +2,7 @@ import { DataTypes } from "sequelize";
 
 import sequelize from "../../DB_Connection/MySql_Connnet.js";
 
+
 const users = sequelize.define('safarix_users', {
     profileimage: {
         type: DataTypes.STRING,

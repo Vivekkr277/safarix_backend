@@ -1,21 +1,225 @@
 {{> adminheader admin=admin}}
-
-{{>adminsidebar}}
-
+{{> adminsidebar}}
 
 <main id="main" class="main">
+  <div class="pagetitle">
+    <h1>Admin</h1>
+    <nav>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/dashboard">Home</a></li>
+        <li class="breadcrumb-item active">SAFARI_X_JOURNEYS</li>
+      </ol>
+    </nav>
+  </div>
 
-    <div class="pagetitle">
-        <h1>Admin</h1>
-        <nav>
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="index.html">Home</a></li>
-                <li class="breadcrumb-item active">SAFARI_X_JOURNEYS</li>
-            </ol>
-        </nav>
-    </div><!-- End Page Title -->
+  <div class="app-content">
+    <div class="container-fluid">
+      <div class="row">
+
+        <!-- Total Users This Year -->
+        <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+          <div class="card bg-info-subtle shadow-sm p-3 rounded-4 border-0">
+            <div class="card-body text-center">
+              <div class="fs-3 fw-bold text-info-emphasis">{{countUsers.totalUsers}}</div>
+              <p class="mb-2 text-secondary">Total Users (This Year)</p>
+              <a href="/users" class="btn btn-sm btn-outline-info mt-2">
+                More info <i class="bi bi-link-45deg"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Total Guides -->
+        <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+          <div class="card bg-warning-subtle shadow-sm p-3 rounded-4 border-0">
+            <div class="card-body text-center">
+              <div class="fs-3 fw-bold text-warning-emphasis">{{countUsers.totalGuides}}</div>
+              <p class="mb-2 text-secondary">Total Guides (All Time)</p>
+              <a href="/guide/list" class="btn btn-sm btn-outline-warning mt-2">
+                More info <i class="bi bi-link-45deg"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Available Guides -->
+        <!-- <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+          <div class="card bg-success-subtle shadow-sm p-3 rounded-4 border-0">
+            <div class="card-body text-center">
+              <div class="fs-3 fw-bold text-success-emphasis">{{countUsers.availableGuides}}</div>
+              <p class="mb-2 text-secondary">Available Guides</p>
+              <a href="/get-available-guides" class="btn btn-sm btn-outline-success mt-2">
+                More info <i class="bi bi-link-45deg"></i>
+              </a>
+
+            </div>
+          </div>
+        </div> -->
+
+        <!-- Unavailable Guides -->
+        <!-- <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+          <div class="card bg-danger-subtle shadow-sm p-3 rounded-4 border-0">
+            <div class="card-body text-center">
+              <div class="fs-3 fw-bold text-danger-emphasis">{{countUsers.unavailableGuides}}</div>
+              <p class="mb-2 text-secondary">Unavailable Guides</p>
+              <a href="/guide/unavailable/list" class="btn btn-sm btn-outline-danger mt-2">
+                More info <i class="bi bi-link-45deg"></i>
+              </a>
+            </div>
+          </div>
+        </div> -->
+
+        <!-- Available Guides Card -->
+        <!-- <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+          <div class="card bg-success-subtle shadow-sm p-3 rounded-4 border-0">
+            <div class="card-body text-center">
+              <div class="fs-3 fw-bold text-success-emphasis">{{countUsers.availableGuides}}</div>
+              <p class="mb-2 text-secondary">Available Guides</p>
+              <!-- Correct link -->
+              <!-- <a href="/guides?filter=available" class="btn btn-sm btn-outline-success mt-2">
+                More info <i class="bi bi-link-45deg"></i>
+              </a>
+            </div>
+          </div>
+        </div> --> 
+
+        <!-- Unavailable Guides Card -->
+        <!-- <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+          <div class="card bg-danger-subtle shadow-sm p-3 rounded-4 border-0">
+            <div class="card-body text-center">
+              <div class="fs-3 fw-bold text-danger-emphasis">{{countUsers.unavailableGuides}}</div>
+              <p class="mb-2 text-secondary">Unavailable Guides</p>
+              <!-- Correct link -->
+              <!-- <a href="/guides?filter=unavailable" class="btn btn-sm btn-outline-danger mt-2">
+                More info <i class="bi bi-link-45deg"></i>
+              </a>
+            </div>
+          </div>
+        </div> --> 
 
 
-</main><!-- End #main -->
+        <div class="row mb-3">
+          <div class="col-md-3">
+            <select id="yearDropdown" class="form-select"></select>
+          </div>
+          <div class="col-md-3">
+            <select id="monthDropdown" class="form-select">
+              <option value="">All Months</option>
+            </select>
+          </div>
+        </div>
 
-{{>adminfooter}}
+
+
+      </div>
+    </div>
+  </div>
+</main>
+
+
+
+
+
+
+
+
+
+<script id="yearly-data" type="application/json">
+  {{{json yearlyStats}}}
+</script>
+
+<script id="monthly-data" type="application/json">
+  {{{json monthlyStats}}}
+</script>
+
+<div class="row mt-4">
+  <div class="col-md-6">
+    <canvas id="monthlyChart" width="400" height="300"></canvas>
+  </div>
+  <div class="col-md-6">
+    <canvas id="yearlyChart" width="400" height="300"></canvas>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+  try {
+    // ✅ Parse the JSON safely from <script> tags
+    const yearlyStats = JSON.parse(document.getElementById('yearly-data').textContent);
+    const monthlyStats = JSON.parse(document.getElementById('monthly-data').textContent);
+
+    const yearlyLabels = yearlyStats.map(stat => stat.year);
+    const yearlyCounts = yearlyStats.map(stat => stat.count);
+
+    const monthlyLabels = monthlyStats.map(stat => {
+      const date = new Date();
+      date.setMonth(stat.month - 1); // month is 1-indexed
+      return date.toLocaleString('default', { month: 'long' });
+    });
+    const monthlyCounts = monthlyStats.map(stat => stat.count);
+
+    // 🔷 Monthly Line Chart
+    new Chart(document.getElementById('monthlyChart').getContext('2d'), {
+      type: 'line',
+      data: {
+        labels: monthlyLabels,
+        datasets: [{
+          label: 'Users Registered (Monthly)',
+          data: monthlyCounts,
+          fill: false,
+          borderColor: 'rgba(75, 192, 192, 1)',
+          backgroundColor: 'rgba(75, 192, 192, 0.2)',
+          tension: 0.4
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: true },
+          title: { display: true, text: 'Monthly User Registrations' }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { precision: 0 }
+          }
+        }
+      }
+    });
+
+    // 🔷 Yearly Bar Chart
+    new Chart(document.getElementById('yearlyChart').getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: yearlyLabels,
+        datasets: [{
+          label: 'Users Registered (Yearly)',
+          data: yearlyCounts,
+          backgroundColor: 'rgba(54, 162, 235, 0.6)',
+          borderColor: 'rgba(54, 162, 235, 1)',
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: true },
+          title: { display: true, text: 'Yearly User Registrations' }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { precision: 0 }
+          }
+        }
+      }
+    });
+
+  } catch (error) {
+    console.error("Chart rendering error:", error);
+  }
+</script>
+
+
+{{> adminfooter}}

@@ -1,0 +1,95 @@
+{{> adminheader admin=admin}}
+{{> adminsidebar}}
+
+<main id="main" class="main">
+    <div class="pagetitle">
+        <h1>Edit Driver</h1>
+    </div>
+    <section class="section">
+        <div class="row">
+            <div class="col-lg-6">
+                <form method="POST" action="/driver/update/{{driver.driverId}}" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label>Name</label>
+                        <input type="text" name="name" class="form-control" value="{{driver.name}}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>License Number</label>
+                        <input type="text" name="licenseNumber" class="form-control" value="{{driver.licenseNumber}}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>License Expiry</label>
+                        <input type="date" name="licenseExpiry" class="form-control" value="{{driver.licenseExpiry}}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Phone</label>
+                        <input type="text" name="phone" class="form-control" value="{{driver.phone}}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Email</label>
+                        <input type="email" name="email" class="form-control" value="{{driver.email}}">
+                    </div>
+                    <div class="mb-3">
+                        <label>Address</label>
+                        <input type="text" name="address" class="form-control" value="{{driver.address}}">
+                    </div>
+                    <div class="mb-3">
+                        <label>City</label>
+                        <input type="text" name="city" class="form-control" value="{{driver.city}}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>State</label>
+                        <input type="text" name="state" class="form-control" value="{{driver.state}}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Country</label>
+                        <input type="text" name="country" class="form-control" value="{{driver.country}}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Pincode</label>
+                        <input type="text" name="pincode" class="form-control" value="{{driver.pincode}}">
+                    </div>
+                    <div class="mb-3">
+                        <label>Experience Years</label>
+                        <input type="number" name="experienceYears" class="form-control" value="{{driver.experienceYears}}">
+                    </div>
+                    <div class="mb-3">
+                        <label>Available</label>
+                        <select name="isAvailable" class="form-control">
+                            <option value="true" {{#if driver.isAvailable}}selected{{/if}}>Yes</option>
+                            <option value="false" {{#unless driver.isAvailable}}selected{{/unless}}>No</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label>Profile Photo</label>
+                        {{#if driver.profilePhoto}}
+                        <div>
+                            <img src="/driver/images/{{driver.profilePhoto}}" alt="Driver Photo" width="100" height="60" />
+                        </div>
+                        {{/if}}
+                        <input type="file" name="profilePhoto" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label>Aadhar Number</label>
+                        <input type="text" name="aadharNumber" class="form-control" value="{{driver.aadharNumber}}">
+                    </div>
+                    <div class="mb-3">
+                        <label>PAN Number</label>
+                        <input type="text" name="panNumber" class="form-control" value="{{driver.panNumber}}">
+                    </div>
+                    <div class="mb-3">
+                        <label>Blood Group</label>
+                        <input type="text" name="bloodGroup" class="form-control" value="{{driver.bloodGroup}}">
+                    </div>
+                    <div class="mb-3">
+                        <label>Emergency Contact</label>
+                        <input type="text" name="emergencyContact" class="form-control" value="{{driver.emergencyContact}}">
+                    </div>
+                    <button type="submit" class="btn btn-success">Update Driver</button>
+                    <a href="/driver/list" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+{{> adminfooter}}

@@ -1,0 +1,52 @@
+{{> adminheader admin=admin}}
+{{> adminsidebar}}
+
+<main id="main" class="main">
+    <div class="pagetitle">
+        <h1>Mark Driver Unavailable</h1>
+    </div>
+
+    {{#if error}}
+    <div class="alert alert-danger">{{error}}</div>
+    {{/if}}
+    {{#if success}}
+    <div class="alert alert-success">{{success}}</div>
+    {{/if}}
+
+    <section class="section">
+        <div class="row">
+            <div class="col-lg-8">
+                <form action="/driver/unavailable" method="POST">
+                    <div class="mb-3">
+                        <label for="driverId" class="form-label">Select Driver</label>
+                        <select class="form-control" id="driverId" name="driverId" required>
+                            <option value="">-- Select Driver --</option>
+                            {{#each drivers}}
+                            <option value="{{this.driverId}}">{{this.name}} ({{this.phone}})</option>
+                            {{/each}}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="startDate" class="form-label">Start Date</label>
+                        <input type="date" class="form-control" id="startDate" name="startDate" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="endDate" class="form-label">End Date</label>
+                        <input type="date" class="form-control" id="endDate" name="endDate" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="reason" class="form-label">Reason</label>
+                        <textarea class="form-control" id="reason" name="reason" rows="3"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Mark Unavailable</button>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+
+{{> adminfooter}}

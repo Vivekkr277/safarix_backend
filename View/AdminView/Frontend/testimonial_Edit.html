@@ -1,0 +1,40 @@
+{{> adminheader admin=admin}}
+{{> adminsidebar}}
+
+<main id="main" class="main">
+    <div class="pagetitle">
+        <h1>Edit Testimonial</h1>
+    </div>
+    <section class="section">
+        <div class="row">
+            <div class="col-lg-6">
+                <form method="POST" action="/testimonial/update/{{testimonial.id}}" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label>Name</label>
+                        <input type="text" name="name" class="form-control" value="{{testimonial.name}}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Description</label>
+                        <textarea name="description" class="form-control" required>{{testimonial.description}}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label>Rating</label>
+                        <input type="number" name="rating" class="form-control" min="1" max="5" value="{{testimonial.rating}}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Image</label>
+                        {{#if testimonial.image}}
+                        <div>
+                            <img src="/testimonial/images/{{testimonial.image}}" alt="Testimonial Image" width="100" height="60" />
+                        </div>
+                        {{/if}}
+                        <input type="file" name="image" class="form-control">
+                    </div>
+                    <button type="submit" class="btn btn-success">Update Testimonial</button>
+                    <a href="/testimonial/list" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+{{> adminfooter}}

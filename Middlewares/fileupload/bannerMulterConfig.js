@@ -18,7 +18,7 @@ const storage = multer.diskStorage({
 
 // File filter to allow only images (optional)
 const fileFilter = function (req, file, cb) {
-    const allowedTypes = /jpeg|jpg|png/;
+    const allowedTypes = /jpeg|jpg|png|gif|mp4/;
     const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
     const mimetype = allowedTypes.test(file.mimetype);
 
@@ -32,7 +32,7 @@ const fileFilter = function (req, file, cb) {
 const upload = multer({
     storage: storage,
     fileFilter: fileFilter,
-    limits: { fileSize: 10 * 1024 * 1024 } // limit to 2MB
+    limits: { fileSize: 50 * 1024 * 1024 } // limit to 2MB
 });
 
 export default upload;

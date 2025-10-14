@@ -1,0 +1,36 @@
+{{> adminheader admin=admin}}
+{{> adminsidebar}}
+
+<main id="main" class="main">
+    <div class="pagetitle">
+        <h1>Edit Cab</h1>
+    </div>
+    <section class="section">
+        <div class="row">
+            <div class="col-lg-6">
+                <form action="/driver/unavailable/update/{{unavailability.id}}" method="POST">
+    <label>Driver</label>
+    <select name="driverId" class="form-control" required>
+        <!-- {{#each drivers}}
+        <option value="{{this.driverId}}" {{#if (eq this.driverId ../unavailability.driverId)}}selected{{/if}}>
+            {{this.name}} ({{this.phone}})
+        </option>
+        {{/each}} -->
+    </select>
+
+    <label>Start Date</label>
+    <input type="date" name="startDate" class="form-control" value="{{unavailability.startDate}}" required>
+
+    <label>End Date</label>
+    <input type="date" name="endDate" class="form-control" value="{{unavailability.endDate}}" required>
+
+    <label>Reason</label>
+    <textarea name="reason" class="form-control">{{unavailability.reason}}</textarea>
+
+    <button class="btn btn-success" type="submit">Update</button>
+</form>
+            </div>
+        </div>
+    </section>
+</main>
+{{> adminfooter}}

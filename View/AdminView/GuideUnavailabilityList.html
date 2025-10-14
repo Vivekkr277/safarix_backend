@@ -1,0 +1,50 @@
+{{> adminheader admin=admin}}
+{{> adminsidebar}}
+
+<main id="main" class="main">
+    <div class="pagetitle">
+        <h1>Guide Unavailability List</h1>
+    </div>
+
+    {{#if error}}<div class="alert alert-danger">{{error}}</div>{{/if}}
+    {{#if success}}<div class="alert alert-success">{{success}}</div>{{/if}}
+
+    <section class="section">
+        <div class="row">
+            <div class="col-lg-12">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Guide Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Start Date</th>
+                            <th>End Date</th>
+                            <th>Reason</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each unavailabilities}}
+                        <tr>
+                            <td>{{inc @index}}</td>
+                            <td>{{this.guide.fullName}}</td>
+                            <td>{{this.guide.emailAddress}}</td>
+                            <td>{{this.guide.phoneNumber}}</td>
+                            <td>{{this.startDate}}</td>
+                            <td>{{this.endDate}}</td>
+                            <td>{{this.reason}}</td>
+                            <td>
+                                <a href="/guide/unavailable/{{this.id}}/edit" class="btn btn-sm btn-primary">Edit</a>
+                            </td>
+                        </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+
+{{> adminfooter}}

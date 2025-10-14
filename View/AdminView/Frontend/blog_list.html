@@ -14,26 +14,34 @@
                 <table id="userTable" class="display table table-striped">
                     <thead>
                         <tr>
-                            <th>Index</th>
+                            <th>#</th>
                             <th>Image</th>
                             <th>Title</th>
                             <th>Heading</th>
+                            <th>Category</th>
                             <th>Description</th>
+                            <th>Action</th> <!-- Added Action column -->
                         </tr>
                     </thead>
                     <tbody>
                         {{#each blogs}}
                         <tr>
-                            <td>{{@index}}</td>
+                            <td>{{inc @index}}</td>
                             <td>
                                 <img src="/blog/images/{{this.image}}" alt="Banner" style="height: 60px;">
                             </td>
                             <td>{{this.title}}</td>
                             <td>{{this.heading}}</td>
+                            <td>{{this.category.name}}</td>
                             <td>{{this.description}}</td>
                             <td>
-                                <form method="POST" action="/users/{{this.id}}?_method=DELETE"
-                                    onsubmit="return confirm('Delete this user?');">
+
+                                 <form method="GET" action="/blog/edit/{{this.id}}"
+                                            style="display:inline;">
+                                            <button type="submit" class="btn btn-sm btn-primary mb-1">Edit</button>
+                                        </form>
+                                <form method="POST" action="/blog/delete/{{this.id}}"
+                                    onsubmit="return confirm('Delete this blog?');">
                                     <button type="submit" class="btn btn-danger btn-sm">Delete</button>
                                 </form>
                             </td>

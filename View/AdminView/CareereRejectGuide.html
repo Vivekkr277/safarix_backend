@@ -1,0 +1,44 @@
+{{> adminheader admin=admin}}
+{{> adminsidebar}}
+
+<main id="main" class="main">
+  <div class="pagetitle">
+    <h1>{{status}} Career Guide List ({{careerGuides.length}})</h1>
+  </div>
+
+  {{#if error}}<div class="alert alert-danger">{{error}}</div>{{/if}}
+  {{#if success}}<div class="alert alert-success">{{success}}</div>{{/if}}
+
+  <section class="section">
+    <div class="row">
+      <div class="col-lg-12">
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Full Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Status</th>
+              <th>Registered At</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{#each careerGuides}}
+            <tr>
+              <td>{{inc @index}}</td>
+              <td>{{this.fullName}}</td>
+              <td>{{this.emailAddress}}</td>
+              <td>{{this.phoneNumber}}</td>
+              <td>{{this.status}}</td>
+              <td>{{this.createdAt}}</td>
+            </tr>
+            {{/each}}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+{{> adminfooter}}

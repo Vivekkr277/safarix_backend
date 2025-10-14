@@ -1,0 +1,41 @@
+{{> adminheader admin=admin}}
+
+{{> adminsidebar}}
+
+<main id="main" class="main">
+
+    <div class="pagetitle">
+        <h1>Edit Vlog Category</h1>
+    </div>
+
+    <section class="section">
+
+        <div class="row">
+
+            <div class="col-lg-6">
+
+                <form method="POST" action="/vlog-category/update/{{vlogCategory.id}}">
+                    <div class="mb-3">
+                        <label>Category Name</label>
+                        <input type="text" name="name" class="form-control" value="{{vlogCategory.name}}" required>
+                    </div>
+
+                    <!-- <div class="mb-3">
+                        <label>Description</label>
+                        <textarea name="description" class="form-control" required>{{vlogCategory.description}}</textarea>
+                    </div> -->
+
+                    <button type="submit" class="btn btn-success">Update Vlog Category</button>
+                    <a href="/vlog-category/list" class="btn btn-secondary">Cancel</a>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+{{> adminfooter}}

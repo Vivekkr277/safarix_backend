@@ -30,6 +30,7 @@
                                     <th>Price/Day</th>
                                     <th>Image</th>
                                     <th>Created At</th>
+                                    <th>Action</th> <!-- New column -->
                                 </tr>
                             </thead>
                             <tbody>
@@ -50,10 +51,19 @@
                                         {{/if}}
                                     </td>
                                     <td>{{this.createdAt}}</td>
+                                    <td>
+                                        <form method="GET" action="/cab/edit/{{this.cabId}}" style="display:inline;">
+                                            <button type="submit" class="btn btn-sm btn-primary mb-1">Edit</button>
+                                        </form>
+                                        <form method="POST" action="/cab/delete/{{this.cabId}}" style="display:inline;"
+                                            onsubmit="return confirm('Are you sure you want to delete this cab?');">
+                                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                        </form>
+                                    </td>
                                 </tr>
                                 {{else}}
                                 <tr>
-                                    <td colspan="8" class="text-center">No cabs found</td>
+                                    <td colspan="9" class="text-center">No cabs found</td>
                                 </tr>
                                 {{/each}}
                             </tbody>

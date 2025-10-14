@@ -1,6 +1,6 @@
 {{> adminheader admin=admin}}
 
-{{>adminsidebar}}
+{{> adminsidebar}}
 
 <main id="main" class="main">
 
@@ -21,25 +21,36 @@
             <div class="col-lg-12">
                 <div class="row">
 
-                    <!-- Sales Card -->
+                    <!-- Admin Profile Card -->
                     <div class="col-xxl-12 col-md-12">
                         <div class="card info-card sales-card">
                             <div class="card-body">
-                                <h5 class="card-title">Admin database Management</h5>
+                                <h5 class="card-title">Admin Database Management</h5>
+
+                                <!-- ✅ Alert Messages -->
+                                {{#if error}}
+                                <div class="alert alert-danger mt-3">{{error}}</div>
+                                {{/if}}
+
+                                {{#if success}}
+                                <div class="alert alert-success mt-3">{{success}}</div>
+                                {{/if}}
+                                <!-- ✅ End Alert Messages -->
+
                                 <form action="/admin/updateprofile" method="POST">
                                     <div class="row mb-3">
                                         <div class="col-sm-4 mb-4">
-                                            <label for="">fullname</label>
+                                            <label for="fullname" class="form-label">Full Name</label>
                                             <input name="fullname" type="text" class="form-control" id="fullname"
                                                 value="{{admin.fullname}}">
                                         </div>
                                         <div class="col-sm-4 mb-4">
-                                            <label for="">email</label>
+                                            <label for="email" class="form-label">Email</label>
                                             <input name="email" type="text" class="form-control" id="email"
                                                 value="{{admin.email}}">
                                         </div>
                                         <div class="col-sm-4 mb-4">
-                                            <label for="">phonenumber</label>
+                                            <label for="phonenumber" class="form-label">Phone Number</label>
                                             <input name="phonenumber" type="text" class="form-control" id="phonenumber"
                                                 value="{{admin.phonenumber}}">
                                         </div>
@@ -48,20 +59,17 @@
                                         <button type="submit" class="btn btn-info mt-4">Submit</button>
                                     </div>
                                 </form>
+
                             </div>
                         </div>
-                    </div><!-- End Sales Card -->
-
-
+                    </div><!-- End Card -->
 
                 </div>
             </div>
-
-
 
         </div>
     </section>
 
 </main><!-- End #main -->
 
-{{>adminfooter}}
+{{> adminfooter}}

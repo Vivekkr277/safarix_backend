@@ -1,0 +1,60 @@
+{{> adminheader admin=admin}}
+
+{{> adminsidebar}}
+
+<main id="main" class="main">
+
+    <div class="pagetitle">
+        <h1>Blog Categories</h1>
+    </div>
+
+    <section class="section">
+        <div class="row">
+            <div class="col-lg-12">
+
+                {{#if error}}
+                <div class="alert alert-danger">{{error}}</div>
+                {{/if}}
+
+                {{#if success}}
+                <div class="alert alert-success">{{success}}</div>
+                {{/if}}
+
+                <table id="vlogCategoryTable" class="display table table-striped">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Category Name</th>
+                            <!-- <th>Description</th> -->
+                            <th>Action</th> <!-- Action column for edit/delete -->
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each vlogCategories}}
+                        <tr>
+                            <td>{{inc @index}}</td>
+                            <td>{{this.name}}</td>
+                            <!-- <td>{{this.description}}</td> -->
+                            <td>
+                                <form method="GET" action="/vlog-category/edit/{{this.id}}"
+                                      style="display:inline;">
+                                    <button type="submit" class="btn btn-sm btn-primary mb-1">Edit</button>
+                                </form>
+
+                                <form method="POST" action="/vlog-category/delete/{{this.id}}"
+                                      onsubmit="return confirm('Delete this category?');">
+                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+
+            </div>
+        </div>
+    </section>
+
+</main>
+
+{{> adminfooter}}

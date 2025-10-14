@@ -8,7 +8,8 @@
 
   <section class="section">
     <div class="row">
-      <div class="col-lg-8">
+      <div class="col-lg-12">
+
         {{#if error}}
         <div class="alert alert-danger">{{error}}</div>
         {{/if}}
@@ -17,82 +18,652 @@
         {{/if}}
 
         <form action="/submitguide" method="POST" enctype="multipart/form-data">
-          <div class="mb-3">
-            <label for="guidename" class="form-label">Guide Name</label>
-            <input type="text" class="form-control" id="guidename" name="guidename" value="{{formData.guidename}}">
+          <!-- Personal Information Section -->
+          <div class="card mb-4">
+            <div class="card-header">
+              <h3 class="card-title">Personal Information</h3>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Full Name</label>
+                  <input type="text" class="form-control" name="fullName" required />
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Email Address</label>
+                  <input type="email" class="form-control" name="emailAddress" required />
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Phone Number</label>
+                  <input type="tel" class="form-control" name="phoneNumber" required />
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Gender</label>
+                  <select class="form-control" name="gender" required>
+                    <option value="">-- Select Gender --</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+
+                <div class="col-12 mb-3">
+                  <label class="form-label">Address</label>
+                  <input type="text" class="form-control" name="address" required />
+                </div>
+
+                <div class="col-md-4 mb-3">
+                  <label class="form-label">City</label>
+                  <input type="text" class="form-control" name="city" required />
+                </div>
+
+                <div class="col-md-4 mb-3">
+                  <label class="form-label">State</label>
+                  <input type="text" class="form-control" name="state" required />
+                </div>
+
+                <div class="col-md-4 mb-3">
+                  <label class="form-label">Country</label>
+                  <input type="text" class="form-control" name="country" required />
+                </div>
+
+                <div class="col-md-12 mb-3">
+                  <label class="form-label">Professional Summary</label>
+                  <textarea class="form-control" name="professionalSummary" required></textarea>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Profile Image</label>
+                  <input type="file" class="form-control" name="profileImage" accept="image/*" />
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div class="mb-3">
-            <label for="gender" class="form-label">Gender</label>
-            <select class="form-control" id="gender" name="gender">
-              <option value="">-- Select Gender --</option>
-              <option value="Male" {{#if (eq formData.gender "Male" )}}selected{{/if}}>Male</option>
-              <option value="Female" {{#if (eq formData.gender "Female" )}}selected{{/if}}>Female</option>
-              <option value="Other" {{#if (eq formData.gender "Other" )}}selected{{/if}}>Other</option>
-            </select>
+          <!-- Work Experience Section -->
+          <div class="card mb-4">
+            <div class="card-header">
+              <h3 class="card-title">Work Experience</h3>
+            </div>
+            <div class="card-body">
+              <div id="workExperienceSection">
+                <div class="row repeater-item mb-3">
+                  <div class="col-md-5">
+                    <label class="form-label">Company</label>
+                    <input type="text" class="form-control" name="workExperience[0][company]" required />
+                  </div>
+                  <div class="col-md-5">
+                    <label class="form-label">Years</label>
+                    <input type="number" class="form-control" name="workExperience[0][years]" required />
+                  </div>
+                </div>
+              </div>
+              <button type="button" class="btn btn-secondary" onclick="addWorkExperience()">+ Add Experience</button>
+            </div>
           </div>
 
-          <div class="mb-3">
-            <label for="email" class="form-label">Guide Email</label>
-            <input type="email" class="form-control" id="email" name="email" value="{{formData.email}}">
+          <!-- Certifications Section -->
+          <div class="card mb-4">
+            <div class="card-header">
+              <h3 class="card-title">Certifications</h3>
+            </div>
+            <div class="card-body">
+              <div id="certificationsSection">
+                <div class="row repeater-item mb-3">
+                  <div class="col-md-5">
+                    <label class="form-label">Certification Name</label>
+                    <input type="text" class="form-control" name="certifications[0][name]" required />
+                  </div>
+                  <div class="col-md-5">
+                    <label class="form-label">Year Obtained</label>
+                    <input type="number" class="form-control" name="certifications[0][year]" required />
+                  </div>
+                </div>
+              </div>
+              <button type="button" class="btn btn-secondary" onclick="addCertification()">+ Add Certification</button>
+            </div>
           </div>
 
-          <div class="mb-3">
-            <label for="password" class="form-label">Password</label>
-            <input type="password" class="form-control" id="password" name="password" value="{{formData.email}}">
+          <!-- Language Proficiency Section -->
+          <div class="card mb-4">
+            <div class="card-header">
+              <h3 class="card-title">Language Proficiency</h3>
+            </div>
+            <div class="card-body">
+              <div id="languageProficiencySection">
+                <div class="row repeater-item mb-3">
+                  <div class="col-md-5">
+                    <label class="form-label">Language</label>
+                    <input type="text" class="form-control" name="languageProficiency[0][language]" required />
+                  </div>
+                  <div class="col-md-5">
+                    <label class="form-label">Fluency Level</label>
+                    <select class="form-control" name="languageProficiency[0][fluency]" required>
+                      <option value="">Select fluency</option>
+                      <option value="Fluent">Fluent</option>
+                      <option value="Proficient">Proficient</option>
+                      <option value="Intermediate">Intermediate</option>
+                      <option value="Basic">Basic</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <button type="button" class="btn btn-secondary" onclick="addLanguage()">+ Add Language</button>
+            </div>
           </div>
 
-          <div class="mb-3">
-            <label for="phonenumber" class="form-label">Phone Number</label>
-            <input type="text" class="form-control" id="phonenumber" name="phonenumber"
-              value="{{formData.phonenumber}}">
+          <!-- Education Section -->
+          <div class="card mb-4">
+            <div class="card-header">
+              <h3 class="card-title">Education</h3>
+            </div>
+            <div class="card-body">
+              <div id="educationSection">
+                <div class="row repeater-item mb-3">
+                  <div class="col-md-5">
+                    <label class="form-label">Degree</label>
+                    <input type="text" class="form-control" name="education[0][degree]" required />
+                  </div>
+                  <div class="col-md-5">
+                    <label class="form-label">Year</label>
+                    <input type="number" class="form-control" name="education[0][year]" required />
+                  </div>
+                </div>
+              </div>
+              <button type="button" class="btn btn-secondary" onclick="addEducation()">+ Add Education</button>
+            </div>
           </div>
 
-          <div class="mb-3">
-            <label for="languagespoken" class="form-label">Languages Spoken</label>
-            <input type="text" class="form-control" id="languagespoken" name="languagespoken"
-              value="{{formData.languagespoken}}">
+          <!-- Tour Specializations Section -->
+          <div class="card mb-4">
+            <div class="card-header">
+              <h3 class="card-title">Tour Specializations</h3>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Types of Tours You Can Guide</label>
+                  <select class="form-control" name="typesOfTours[]" multiple required>
+                    <option value="">Select fluency</option>
+                    <option value="Adventure">Adventure</option>
+                    <option value="Cultural">Cultural</option>
+                    <option value="Historical">Historical</option>
+                    <option value="Wildlife">Wildlife</option>
+                    <option value="Culinary">Culinary</option>
+                  </select>
+                  <small class="form-text text-muted">Hold down Ctrl (Windows) or Cmd (Mac) to select multiple
+                    options.</small>
+                  <!-- <div class="form-check">
+                    {{#each (array "Adventure" "Cultural" "Historical" "Wildlife" "Culinary")}}
+                    <div class="mb-2">
+                      <input class="form-check-input" type="checkbox" name="typesOfTours[]" value="{{this}}"
+                        id="tourType-{{@index}}">
+                      <label class="form-check-label" for="tourType-{{@index}}">{{this}}</label>
+                    </div>
+                    {{/each}}
+                  </div> -->
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Other Tour Type (if not listed above)</label>
+                  <input type="text" class="form-control" name="otherTourType" />
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Destinations You've Guided Before</label>
+                  <select class="form-control" name="destinationsGuided[]" multiple required>
+                    <option value="Delhi">Delhi</option>
+                    <option value="Rajasthan">Rajasthan</option>
+                    <option value="Agra">Agra</option>
+                    <option value="Mumbai">Mumbai</option>
+                    <option value="Goa">Goa</option>
+                    <option value="Kerala">Kerala</option>
+                    <option value="Himachal Pradesh">Himachal Pradesh</option>
+                  </select>
+                  <!-- <div class="form-check">
+                    {{#each (array "Delhi" "Rajasthan" "Agra" "Mumbai" "Goa" "Kerala" "Himachal Pradesh")}}
+                    <div class="mb-2">
+                      <input class="form-check-input" type="checkbox" name="destinationsGuided[]" value="{{this}}"
+                        id="dest-{{@index}}">
+                      <label class="form-check-label" for="dest-{{@index}}">{{this}}</label>
+                    </div>
+                    {{/each}}
+                  </div> -->
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Typical Group Sizes You've Managed</label>
+                  <input type="text" class="form-control" name="groupSizesManaged" required />
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div class="mb-3">
-            <label for="experience_years" class="form-label">Experience (in years)</label>
-            <input type="number" class="form-control" id="experience_years" name="experience_years"
-              value="{{formData.experience_years}}">
+          <!-- Skill Ratings Section -->
+          <div class="card mb-4">
+            <div class="card-header">
+              <h3 class="card-title">Skill Ratings</h3>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">History & Culture Knowledge (1-5)</label>
+                  <select class="form-control" name="historyCultureRating" required>
+                    <option value="">Select rating</option>
+                    <option value="1">1 - Poor</option>
+                    <option value="2">2 - Fair</option>
+                    <option value="3">3 - Good</option>
+                    <option value="4">4 - Very Good</option>
+                    <option value="5">5 - Excellent</option>
+                  </select>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Navigation Skills (1-5)</label>
+                  <select class="form-control" name="navigationRating" required>
+                    <option value="">Select rating</option>
+                    <option value="1">1 - Poor</option>
+                    <option value="2">2 - Fair</option>
+                    <option value="3">3 - Good</option>
+                    <option value="4">4 - Very Good</option>
+                    <option value="5">5 - Excellent</option>
+                  </select>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Communication Skills (1-5)</label>
+                  <select class="form-control" name="communicationRating" required>
+                    <option value="">Select rating</option>
+                    <option value="1">1 - Poor</option>
+                    <option value="2">2 - Fair</option>
+                    <option value="3">3 - Good</option>
+                    <option value="4">4 - Very Good</option>
+                    <option value="5">5 - Excellent</option>
+                  </select>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Problem Solving Skills (1-5)</label>
+                  <select class="form-control" name="problemSolvingRating" required>
+                    <option value="">Select rating</option>
+                    <option value="1">1 - Poor</option>
+                    <option value="2">2 - Fair</option>
+                    <option value="3">3 - Good</option>
+                    <option value="4">4 - Very Good</option>
+                    <option value="5">5 - Excellent</option>
+                  </select>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div class="mb-3">
-            <label for="city" class="form-label">City</label>
-            <input type="text" class="form-control" id="city" name="city" value="{{formData.city}}">
+          <!-- Availability & Preferences Section -->
+          <div class="card mb-4">
+            <div class="card-header">
+              <h3 class="card-title">Availability & Preferences</h3>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-12 mb-3">
+                  <label class="form-label">Available Days</label>
+                  <div class="form-check d-flex flex-wrap gap-4">
+                    {{#each (array "Monday" "Tuesday" "Wednesday" "Thursday" "Friday" "Saturday" "Sunday")}}
+                    <div>
+                      <input class="form-check-input" type="checkbox" name="availability[days][]" value="{{this}}"
+                        id="day-{{@index}}">
+                      <label class="form-check-label" for="day-{{@index}}">{{this}}</label>
+                    </div>
+                    {{/each}}
+                  </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Preferred Locations to Guide</label>
+                  <select class="form-control" name="preferredLocations[]" multiple required>
+                    <option value="Delhi">Delhi</option>
+                    <option value="Rajasthan">Rajasthan</option>
+                    <option value="Agra">Agra</option>
+                    <option value="Mumbai">Mumbai</option>
+                    <option value="Goa">Goa</option>
+                    <option value="Kerala">Kerala</option>
+                    <option value="Himachal Pradesh">Himachal Pradesh</option>
+                  </select>
+                  <!-- <div class="form-check">
+                    {{#each (array "Delhi" "Rajasthan" "Agra" "Mumbai" "Goa" "Kerala" "Himachal Pradesh")}}
+                    <div class="mb-2">
+                      <input class="form-check-input" type="checkbox" name="preferredLocations[]" value="{{this}}"
+                        id="prefLoc-{{@index}}">
+                      <label class="form-check-label" for="prefLoc-{{@index}}">{{this}}</label>
+                    </div>
+                    {{/each}}
+                  </div> -->
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div class="mb-3">
-            <label for="state" class="form-label">State</label>
-            <input type="text" class="form-control" id="state" name="state" value="{{formData.state}}">
+          <!-- References Section -->
+          <!-- <div class="card mb-4">
+            <div class="card-header">
+              <h3 class="card-title">References</h3>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Reference 1 Name</label>
+                  <input type="text" class="form-control" name="reference1[name]" required />
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Reference 1 Contact</label>
+                  <input type="text" class="form-control" name="reference1[contact]" required />
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Reference 2 Name</label>
+                  <input type="text" class="form-control" name="reference2[name]" required />
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Reference 2 Contact</label>
+                  <input type="text" class="form-control" name="reference2[contact]" required />
+                </div>
+              </div>
+            </div>
+          </div> -->
+
+          <div class="card mb-4">
+            <div class="card-header">
+              <h3 class="card-title">References</h3>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <!-- Reference 1 -->
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Reference 1 Name</label>
+                  <input type="text" class="form-control" name="reference1[name]" required />
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Reference 1 Contact</label>
+                  <input type="text" class="form-control" name="reference1[contact]" id="reference1Contact"
+                    maxlength="10" required placeholder="Enter 10-digit contact number" />
+                  <small id="ref1Error" class="text-danger"></small>
+                </div>
+
+                <!-- Reference 2 -->
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Reference 2 Name</label>
+                  <input type="text" class="form-control" name="reference2[name]" required />
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Reference 2 Contact</label>
+                  <input type="text" class="form-control" name="reference2[contact]" id="reference2Contact"
+                    maxlength="10" required placeholder="Enter 10-digit contact number" />
+                  <small id="ref2Error" class="text-danger"></small>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Additional Information Section -->
+          <div class="card mb-4">
+            <div class="card-header">
+              <h3 class="card-title">Additional Information</h3>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-12 mb-3">
+                  <label class="form-label">Additional Info (Special interests, unique skills, etc.)</label>
+                  <textarea class="form-control" name="additionalInfo"></textarea>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div class="mb-3">
-            <label for="country" class="form-label">Country</label>
-            <input type="text" class="form-control" id="country" name="country" value="{{formData.country}}">
+          <!-- Identification Section -->
+          <div class="card mb-4">
+            <div class="card-header">
+              <h3 class="card-title">Identification</h3>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <!-- ID Proof Type -->
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">ID Proof Type</label>
+                  <select class="form-control" name="idProofType" id="idProofType" required>
+                    <option value="">Select ID type</option>
+                    <option value="Aadhar Card">Aadhar Card</option>
+                    <option value="PAN Card">PAN Card</option>
+                  </select>
+                </div>
+
+                <!-- ID Proof Number -->
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">ID Proof Number</label>
+                  <input type="text" class="form-control" name="idProofNumber" id="idProofNumber" required
+                    placeholder="Enter ID number" />
+                  <small id="idProofError" class="text-danger"></small>
+                </div>
+              </div>
+            </div>
+
           </div>
 
-          <div class="mb-3">
-            <label for="availability" class="form-label">Availability</label>
-            <select class="form-control" id="availability" name="availability">
-              <option value="true" {{#if (eq formData.availability "true" )}}selected{{/if}}>Available</option>
-              <option value="false" {{#if (eq formData.availability "false" )}}selected{{/if}}>Not Available</option>
-            </select>
+          <!-- Status Section -->
+          <div class="card mb-4">
+            <div class="card-header">
+              <h3 class="card-title">Admin Section</h3>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Status</label>
+                  <select class="form-control" name="status">
+                    <option value="Pending">Pending</option>
+                    <option value="Approved">Approved</option>
+                    <option value="Rejected">Rejected</option>
+                  </select>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div class="mb-3">
-            <label for="profileimages" class="form-label">Profile Image</label>
-            <input type="file" class="form-control" id="profileimages" name="profileimages" accept="image/*">
+          <div class="text-center">
+            <button type="submit" class="btn btn-primary btn-lg">Submit Application</button>
           </div>
-
-          <button type="submit" class="btn btn-primary">Add Guide</button>
         </form>
       </div>
     </div>
   </section>
 </main>
+
+<script>
+  // Work Experience
+  let workExpCount = 1;
+  function addWorkExperience() {
+    const section = document.getElementById('workExperienceSection');
+    const newItem = document.createElement('div');
+    newItem.className = 'row repeater-item mb-3';
+    newItem.innerHTML = `
+      <div class="col-md-5">
+        <label class="form-label">Company</label>
+        <input type="text" class="form-control" name="workExperience[${workExpCount}][company]" required />
+      </div>
+      <div class="col-md-5">
+        <label class="form-label">Years</label>
+        <input type="number" class="form-control" name="workExperience[${workExpCount}][years]" required />
+      </div>
+      <div class="col-md-2 d-flex align-items-end">
+        <button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.parentElement.remove()">Remove</button>
+      </div>
+    `;
+    section.appendChild(newItem);
+    workExpCount++;
+  }
+
+  // Certifications
+  let certCount = 1;
+  function addCertification() {
+    const section = document.getElementById('certificationsSection');
+    const newItem = document.createElement('div');
+    newItem.className = 'row repeater-item mb-3';
+    newItem.innerHTML = `
+      <div class="col-md-5">
+        <label class="form-label">Certification Name</label>
+        <input type="text" class="form-control" name="certifications[${certCount}][name]" required />
+      </div>
+      <div class="col-md-5">
+        <label class="form-label">Year Obtained</label>
+        <input type="number" class="form-control" name="certifications[${certCount}][year]" required />
+      </div>
+      <div class="col-md-2 d-flex align-items-end">
+        <button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.parentElement.remove()">Remove</button>
+      </div>
+    `;
+    section.appendChild(newItem);
+    certCount++;
+  }
+
+  // Language Proficiency
+  let langCount = 1;
+  function addLanguage() {
+    const section = document.getElementById('languageProficiencySection');
+    const newItem = document.createElement('div');
+    newItem.className = 'row repeater-item mb-3';
+    newItem.innerHTML = `
+      <div class="col-md-5">
+        <label class="form-label">Language</label>
+        <input type="text" class="form-control" name="languageProficiency[${langCount}][language]" required />
+      </div>
+      <div class="col-md-5">
+        <label class="form-label">Fluency Level</label>
+        <select class="form-control" name="languageProficiency[${langCount}][fluency]" required>
+          <option value="">Select fluency</option>
+          <option value="Fluent">Fluent</option>
+          <option value="Proficient">Proficient</option>
+          <option value="Intermediate">Intermediate</option>
+          <option value="Basic">Basic</option>
+        </select>
+      </div>
+      <div class="col-md-2 d-flex align-items-end">
+        <button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.parentElement.remove()">Remove</button>
+      </div>
+    `;
+    section.appendChild(newItem);
+    langCount++;
+  }
+
+  // Education
+  let eduCount = 1;
+  function addEducation() {
+    const section = document.getElementById('educationSection');
+    const newItem = document.createElement('div');
+    newItem.className = 'row repeater-item mb-3';
+    newItem.innerHTML = `
+      <div class="col-md-5">
+        <label class="form-label">Degree</label>
+        <input type="text" class="form-control" name="education[${eduCount}][degree]" required />
+      </div>
+      <div class="col-md-5">
+        <label class="form-label">Year</label>
+        <input type="number" class="form-control" name="education[${eduCount}][year]" required />
+      </div>
+      <div class="col-md-2 d-flex align-items-end">
+        <button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.parentElement.remove()">Remove</button>
+      </div>
+    `;
+    section.appendChild(newItem);
+    eduCount++;
+  }
+
+
+  // ID Proof Validation
+  const idType = document.getElementById("idProofType");
+  const idNumber = document.getElementById("idProofNumber");
+  const idError = document.getElementById("idProofError");
+
+  idType.addEventListener("change", () => {
+    idNumber.value = ""; // clear input on change
+    idError.textContent = "";
+
+    if (idType.value === "Aadhar Card") {
+      idNumber.setAttribute("maxlength", "12");
+      idNumber.setAttribute("pattern", "\\d{12}");
+      idNumber.placeholder = "Enter 12-digit Aadhar number";
+    } else if (idType.value === "PAN Card") {
+      idNumber.setAttribute("maxlength", "10");
+      idNumber.setAttribute("pattern", "[A-Z]{5}[0-9]{4}[A-Z]{1}");
+      idNumber.placeholder = "Enter 10-character PAN number (e.g. ABCDE1234F)";
+    } else {
+      idNumber.removeAttribute("pattern");
+      idNumber.placeholder = "Enter ID number";
+    }
+  });
+
+  // Real-time validation
+  idNumber.addEventListener("input", () => {
+    const value = idNumber.value.trim();
+
+    if (idType.value === "Aadhar Card") {
+      if (!/^\d{12}$/.test(value)) {
+        idError.textContent = "Aadhar number must be exactly 12 digits.";
+      } else {
+        idError.textContent = "";
+      }
+    } else if (idType.value === "PAN Card") {
+      if (!/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(value)) {
+        idError.textContent = "PAN must be 10 characters (e.g. ABCDE1234F).";
+      } else {
+        idError.textContent = "";
+      }
+    } else {
+      idError.textContent = "";
+    }
+  });
+
+  // Final check on form submit
+  document.querySelector("form").addEventListener("submit", (e) => {
+    const value = idNumber.value.trim();
+    if (idType.value === "Aadhar Card" && !/^\d{12}$/.test(value)) {
+      e.preventDefault();
+      idError.textContent = "Please enter a valid 12-digit Aadhar number.";
+    } else if (idType.value === "PAN Card" && !/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(value)) {
+      e.preventDefault();
+      idError.textContent = "Please enter a valid PAN number (e.g. ABCDE1234F).";
+    }
+  });
+
+    // Utility function for validation
+  function validateContact(inputEl, errorEl) {
+    const value = inputEl.value.trim();
+
+    // Allow only digits (remove alphabets/special chars automatically)
+    inputEl.value = value.replace(/\D/g, "");
+
+    if (!/^\d{10}$/.test(inputEl.value)) {
+      errorEl.textContent = "Contact number must be exactly 10 digits.";
+    } else {
+      errorEl.textContent = "";
+    }
+  }
+
+  const ref1 = document.getElementById("reference1Contact");
+  const ref2 = document.getElementById("reference2Contact");
+  const ref1Error = document.getElementById("ref1Error");
+  const ref2Error = document.getElementById("ref2Error");
+
+  ref1.addEventListener("input", () => validateContact(ref1, ref1Error));
+  ref2.addEventListener("input", () => validateContact(ref2, ref2Error));
+
+  // Final check on form submit
+  document.querySelector("form").addEventListener("submit", (e) => {
+    validateContact(ref1, ref1Error);
+    validateContact(ref2, ref2Error);
+
+    if (ref1Error.textContent || ref2Error.textContent) {
+      e.preventDefault();
+    }
+  });
+</script>
 
 {{> adminfooter}}
