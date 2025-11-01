@@ -1,2 +1,10 @@
 # Ignore node_modules directory
 node_modules/
+build/
+dist/
+.expo/
+.DS_Store
+*.mp4
+*.zip
+*.exe
+*.iso
