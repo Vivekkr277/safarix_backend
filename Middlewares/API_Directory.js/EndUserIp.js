@@ -1,7 +1,5 @@
 // middlewares/ipMiddleware.js
 
-
-
 export const ipMiddleware = (req, res, next) => {
   try {
     // Try all possible sources of client IP
@@ -28,5 +26,3 @@ export const ipMiddleware = (req, res, next) => {
     next();
   }
 };
-
-      

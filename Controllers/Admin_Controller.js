@@ -245,8 +245,6 @@ export const AdminLogin = async (req, res) => {
       token,
       refreshToken
     };
-
-    req.flash("success", "Login successful!");
     return res.redirect("/dashboard");
 
   } catch (error) {

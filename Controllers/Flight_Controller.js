@@ -1,6 +1,7 @@
 import express, { request } from "express";
 import axios from "axios";
-
+import AirportModel from "../Models/ApiModel/AirportModel.js";
+import xlsx from "xlsx";
 
 // Authenticate API endpoint
 export const authenticate = async (req, res) => {
@@ -13,7 +14,8 @@ export const authenticate = async (req, res) => {
     if (!ClientId || !UserName || !Password || !EndUserIp) {
       return res.status(400).json({
         success: false,
-        message: "Missing mandatory fields: ClientId, UserName, Password, EndUserIp"
+        message:
+          "Missing mandatory fields: ClientId, UserName, Password, EndUserIp",
       });
     }
 
@@ -22,10 +24,13 @@ export const authenticate = async (req, res) => {
       ClientId,
       UserName,
       Password,
-      EndUserIp
+      EndUserIp,
     };
 
-    console.log("Sending to TBO Authenticate:", JSON.stringify(requestBody, null, 2));
+    console.log(
+      "Sending to TBO Authenticate:",
+      JSON.stringify(requestBody, null, 2)
+    );
 
     // ✅ Call TBO Authenticate API
     const response = await axios.post(
@@ -42,20 +47,21 @@ export const authenticate = async (req, res) => {
       }
     );
 
-
     return res.status(200).json({
       success: true,
       message: "Authentication successful",
-      data: response.data
+      data: response.data,
     });
-
   } catch (error) {
-    console.error("Error in authenticate:", error.response?.data || error.message);
+    console.error(
+      "Error in authenticate:",
+      error.response?.data || error.message
+    );
 
     return res.status(500).json({
       success: false,
       message: "Authentication failed",
-      error: error.response?.data || error.message
+      error: error.response?.data || error.message,
     });
   }
 };
@@ -74,10 +80,18 @@ export const searchFlights = async (req, res) => {
       JourneyType,
       PreferredAirlines = [],
       Segments,
-      Sources = []
+      Sources = [],
     } = req.body;
 
-    if (!EndUserIp || !TokenId || !AdultCount || ChildCount == null || InfantCount == null || !JourneyType || !Segments) {
+    if (
+      !EndUserIp ||
+      !TokenId ||
+      !AdultCount ||
+      ChildCount == null ||
+      InfantCount == null ||
+      !JourneyType ||
+      !Segments
+    ) {
       return res.status(400).json({
         success: false,
         message:
@@ -100,12 +114,15 @@ export const searchFlights = async (req, res) => {
         Destination: seg.Destination, // ✅ fixed
         FlightCabinClass: seg.FlightCabinClass,
         PreferredDepartureTime: seg.PreferredDepartureTime, // ✅ added
-        PreferredArrivalTime: seg.PreferredArrivalTime
+        PreferredArrivalTime: seg.PreferredArrivalTime,
       })),
-      Sources
+      Sources,
     };
 
-    console.log("Sending to TBO flight search:", JSON.stringify(requestBody, null, 2));
+    console.log(
+      "Sending to TBO flight search:",
+      JSON.stringify(requestBody, null, 2)
+    );
 
     const response = await axios.post(
       "http://api.tektravels.com/BookingEngineService_Air/AirService.svc/rest/Search",
@@ -123,7 +140,10 @@ export const searchFlights = async (req, res) => {
       data: response.data,
     });
   } catch (error) {
-    console.error("Error in flight search:", error.response?.data || error.message);
+    console.error(
+      "Error in flight search:",
+      error.response?.data || error.message
+    );
     return res.status(500).json({
       success: false,
       message: "Flight search failed",
@@ -142,7 +162,8 @@ export const getFareRule = async (req, res) => {
     if (!EndUserIp || !TokenId || !TraceId || ResultIndex == null) {
       return res.status(400).json({
         success: false,
-        message: "Missing mandatory fields (EndUserIp, TokenId, TraceId, ResultIndex)"
+        message:
+          "Missing mandatory fields (EndUserIp, TokenId, TraceId, ResultIndex)",
       });
     }
 
@@ -151,31 +172,37 @@ export const getFareRule = async (req, res) => {
       EndUserIp,
       TokenId,
       TraceId,
-      ResultIndex
+      ResultIndex,
     };
 
-    console.log("Sending to TBO FareRule API:", JSON.stringify(requestBody, null, 2));
+    console.log(
+      "Sending to TBO FareRule API:",
+      JSON.stringify(requestBody, null, 2)
+    );
 
     // API Call
     const response = await axios.post(
       "http://api.tektravels.com/BookingEngineService_Air/AirService.svc/rest/FareRule",
       requestBody,
       {
-        headers: { "Content-Type": "application/json" }
+        headers: { "Content-Type": "application/json" },
       }
     );
 
     return res.status(200).json({
       success: true,
       message: "Fare Rule fetched successfully",
-      data: response.data
+      data: response.data,
     });
   } catch (error) {
-    console.error("Error in getFareRule:", error.response?.data || error.message);
+    console.error(
+      "Error in getFareRule:",
+      error.response?.data || error.message
+    );
     return res.status(500).json({
       success: false,
       message: "Failed to fetch fare rule",
-      error: error.response?.data || error.message
+      error: error.response?.data || error.message,
     });
   }
 };
@@ -190,7 +217,8 @@ export const getFareQuote = async (req, res) => {
     if (!EndUserIp || !TokenId || !TraceId || ResultIndex == null) {
       return res.status(400).json({
         success: false,
-        message: "Missing mandatory fields (EndUserIp, TokenId, TraceId, ResultIndex)",
+        message:
+          "Missing mandatory fields (EndUserIp, TokenId, TraceId, ResultIndex)",
       });
     }
 
@@ -202,7 +230,10 @@ export const getFareQuote = async (req, res) => {
       ResultIndex,
     };
 
-    console.log("➡️ Sending to TBO FareRule API:", JSON.stringify(requestBody, null, 2));
+    console.log(
+      "➡️ Sending to TBO FareRule API:",
+      JSON.stringify(requestBody, null, 2)
+    );
 
     // 🔹 API Call
     const apiResponse = await axios.post(
@@ -216,9 +247,11 @@ export const getFareQuote = async (req, res) => {
       message: "Fare Rule fetched successfully",
       data: apiResponse.data,
     });
-
   } catch (error) {
-    console.error("Error in getFareRule:", error.response?.data || error.message);
+    console.error(
+      "Error in getFareRule:",
+      error.response?.data || error.message
+    );
 
     return res.status(500).json({
       success: false,
@@ -237,7 +270,8 @@ export const getSSR = async (req, res) => {
     if (!EndUserIp || !TokenId || !TraceId || !ResultIndex) {
       return res.status(400).json({
         success: false,
-        message: "Missing mandatory fields (EndUserIp, TokenId, TraceId, ResultIndex)",
+        message:
+          "Missing mandatory fields (EndUserIp, TokenId, TraceId, ResultIndex)",
       });
     }
 
@@ -248,7 +282,10 @@ export const getSSR = async (req, res) => {
       ResultIndex,
     };
 
-    console.log("Sending to TBO SSR API:", JSON.stringify(requestBody, null, 2));
+    console.log(
+      "Sending to TBO SSR API:",
+      JSON.stringify(requestBody, null, 2)
+    );
 
     const apiResponse = await axios.post(
       "http://api.tektravels.com/BookingEngineService_Air/AirService.svc/rest/SSR",
@@ -279,10 +316,18 @@ export const bookFlight = async (req, res) => {
     const { EndUserIp, TokenId, TraceId, ResultIndex, Passengers } = req.body;
 
     // Validate mandatory fields
-    if (!EndUserIp || !TokenId || !TraceId || !ResultIndex || !Passengers || !Passengers.length) {
+    if (
+      !EndUserIp ||
+      !TokenId ||
+      !TraceId ||
+      !ResultIndex ||
+      !Passengers ||
+      !Passengers.length
+    ) {
       return res.status(400).json({
         success: false,
-        message: "Missing mandatory fields: EndUserIp, TokenId, TraceId, ResultIndex, Passengers[]",
+        message:
+          "Missing mandatory fields: EndUserIp, TokenId, TraceId, ResultIndex, Passengers[]",
       });
     }
 
@@ -315,20 +360,20 @@ export const bookFlight = async (req, res) => {
           CellCountryCode: pax.CellCountryCode || null,
           Fare: pax.Fare
             ? {
-              BaseFare: pax.Fare.BaseFare || 0,
-              Tax: pax.Fare.Tax || 0,
-              TransactionFee: pax.Fare.TransactionFee || 0,
-              YQTax: pax.Fare.YQTax || 0,
-              AdditionalTxnFeeOfrd: pax.Fare.AdditionalTxnFeeOfrd || 0,
-              AdditionalTxnFeePub: pax.Fare.AdditionalTxnFeePub || 0,
-              AirTransFee: pax.Fare.AirTransFee || 0,
-            }
+                BaseFare: pax.Fare.BaseFare || 0,
+                Tax: pax.Fare.Tax || 0,
+                TransactionFee: pax.Fare.TransactionFee || 0,
+                YQTax: pax.Fare.YQTax || 0,
+                AdditionalTxnFeeOfrd: pax.Fare.AdditionalTxnFeeOfrd || 0,
+                AdditionalTxnFeePub: pax.Fare.AdditionalTxnFeePub || 0,
+                AirTransFee: pax.Fare.AirTransFee || 0,
+              }
             : {},
           GSTCompanyAddress: pax.GSTCompanyAddress || "",
           GSTCompanyContactNumber: pax.GSTCompanyContactNumber || "",
           GSTCompanyName: pax.GSTCompanyName || "",
           GSTNumber: pax.GSTNumber || "",
-          GSTCompanyEmail: pax.GSTCompanyEmail || ""
+          GSTCompanyEmail: pax.GSTCompanyEmail || "",
         };
 
         // ✅ Only include Meal if valid
@@ -345,7 +390,10 @@ export const bookFlight = async (req, res) => {
       }),
     };
 
-    console.log("Sending to TBO Book API:", JSON.stringify(requestBody, null, 2));
+    console.log(
+      "Sending to TBO Book API:",
+      JSON.stringify(requestBody, null, 2)
+    );
 
     // Call TBO Book API
     const response = await axios.post(
@@ -364,7 +412,10 @@ export const bookFlight = async (req, res) => {
       data: response.data,
     });
   } catch (error) {
-    console.error("Error in bookFlight:", error.response?.data || error.message);
+    console.error(
+      "Error in bookFlight:",
+      error.response?.data || error.message
+    );
     return res.status(500).json({
       success: false,
       message: "Flight booking failed",
@@ -383,17 +434,17 @@ export const ticketFlight = async (req, res) => {
       TraceId,
       IsLCC, // boolean: true for LCC, false for Non-LCC
       ResultIndex, // LCC
-      Passengers,  // LCC
-      PNR,         // Non-LCC
-      BookingId,   // Non-LCC
-      Passport,    // Non-LCC (optional)
-      IsPriceChangeAccepted = false
+      Passengers, // LCC
+      PNR, // Non-LCC
+      BookingId, // Non-LCC
+      Passport, // Non-LCC (optional)
+      IsPriceChangeAccepted = false,
     } = req.body;
 
     if (!EndUserIp || !TokenId || !TraceId) {
       return res.status(400).json({
         success: false,
-        message: "Missing mandatory fields: EndUserIp, TokenId, TraceId"
+        message: "Missing mandatory fields: EndUserIp, TokenId, TraceId",
       });
     }
 
@@ -401,7 +452,7 @@ export const ticketFlight = async (req, res) => {
       EndUserIp,
       TokenId,
       TraceId,
-      IsPriceChangeAccepted
+      IsPriceChangeAccepted,
     };
 
     if (Boolean(IsLCC)) {
@@ -409,7 +460,8 @@ export const ticketFlight = async (req, res) => {
       if (!ResultIndex || !Passengers || !Passengers.length) {
         return res.status(400).json({
           success: false,
-          message: "Missing mandatory fields for LCC: ResultIndex, Passengers[]"
+          message:
+            "Missing mandatory fields for LCC: ResultIndex, Passengers[]",
         });
       }
 
@@ -448,16 +500,14 @@ export const ticketFlight = async (req, res) => {
           AirTransFee: pax.Fare?.AirTransFee || 0,
         },
         Baggage: pax.Baggage || [],
-        MealDynamic: pax.MealDynamic || []
+        MealDynamic: pax.MealDynamic || [],
       }));
-
     } else {
-
       // Ticket request for Non-LCC
       if (!PNR || !BookingId) {
         return res.status(400).json({
           success: false,
-          message: "Missin mandatory fields for Non-LCC: PNR, BookingId"
+          message: "Missin mandatory fields for Non-LCC: PNR, BookingId",
         });
       }
 
@@ -466,43 +516,52 @@ export const ticketFlight = async (req, res) => {
       requestBody.Passport = Passport || [];
     }
 
-    console.log("Sending to TBO Ticket Api:", JSON.stringify(requestBody, null, 2));
+    console.log(
+      "Sending to TBO Ticket Api:",
+      JSON.stringify(requestBody, null, 2)
+    );
 
     const response = await axios.post(
       "http://api.tektravels.com/BookingEngineService_Air/AirService.svc/rest/Ticket",
       requestBody,
       {
-        headers: { "Content-Type": "application/json" }
+        headers: { "Content-Type": "application/json" },
       }
     );
 
     return res.status(200).json({
       success: true,
       message: "Ticket generated successfully",
-      data: response.data
+      data: response.data,
     });
-
   } catch (error) {
-    console.error("Error in ticketFlightL:", error.resposne?.data || error.message);
+    console.error(
+      "Error in ticketFlightL:",
+      error.resposne?.data || error.message
+    );
     return res.status(500).json({
       success: false,
       message: "Ticket generation failed",
-      error: error.resposne?.data || error.message
+      error: error.resposne?.data || error.message,
     });
   }
 };
 
 export const getBookingDetails = async (req, res) => {
   try {
-    console.log("GetBookingDetails Request body:", JSON.stringify(req.body, null, 2));
+    console.log(
+      "GetBookingDetails Request body:",
+      JSON.stringify(req.body, null, 2)
+    );
 
-    const { EndUserIp, TokenId, BookingId, PNR, FirstName, LastName, TraceId } = req.body;
+    const { EndUserIp, TokenId, BookingId, PNR, FirstName, LastName, TraceId } =
+      req.body;
 
     // Validation
     if (!EndUserIp || !TokenId) {
       return res.status(400).json({
         success: false,
-        message: "Missing mandatory fields: EndUsrerIp, TokenId"
+        message: "Missing mandatory fields: EndUsrerIp, TokenId",
       });
     }
     // Determine which lookup method user wants and validate accordingly
@@ -511,15 +570,19 @@ export const getBookingDetails = async (req, res) => {
     // 2) BookingId + PNR (allowed - just passes both)
     // 3) PNR + FirstName or LastName (or both)
     // 4) TraceId
-    const hasBookingId = BookingId != null && BookingId !== "" && !Number.isNaN(Number(BookingId));
+    const hasBookingId =
+      BookingId != null && BookingId !== "" && !Number.isNaN(Number(BookingId));
     const hasPNR = PNR && String(PNR).trim() !== "";
-    const hasName = (FirstName && String(FirstName).trim() !== "") || (LastName && String(LastName).trim() !== "");
+    const hasName =
+      (FirstName && String(FirstName).trim() !== "") ||
+      (LastName && String(LastName).trim() !== "");
     const hasTraceId = TraceId && String(TraceId).trim() !== "";
 
     if (!hasBookingId && !hasPNR && !hasTraceId) {
       return res.satsus(400).json({
         success: false,
-        message: "One of BookingId, PNR (with firstName/LastName), or TraceId is required"
+        message:
+          "One of BookingId, PNR (with firstName/LastName), or TraceId is required",
       });
     }
 
@@ -528,7 +591,7 @@ export const getBookingDetails = async (req, res) => {
       EndUserIp,
       TokenId,
       // TekTravels expects BookingId (integer) - if not provided, pass 0 (docs say if 0 use TraceId/PNR)
-      BookingId: hasBookingId ? Number(BookingId) : 0
+      BookingId: hasBookingId ? Number(BookingId) : 0,
     };
 
     // Add optional fields depending on provided data
@@ -537,7 +600,10 @@ export const getBookingDetails = async (req, res) => {
     if (LastName) requestBody.LastName = String(LastName).trim();
     if (hasTraceId) requestBody.TraceId = String(TraceId).trim();
 
-    console.log("Sending to TBO GetBookingDetails:", JSON.stringify(requestBody, null, 2));
+    console.log(
+      "Sending to TBO GetBookingDetails:",
+      JSON.stringify(requestBody, null, 2)
+    );
 
     // call TekTravels GetBookingDetails endpoint
 
@@ -546,31 +612,32 @@ export const getBookingDetails = async (req, res) => {
       requestBody,
       {
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
         },
-        timeout: 30000
+        timeout: 30000,
       }
     );
     // Success resposne
     return res.status(200).json({
       success: true,
       message: "Booking details fetched successfully",
-      data: resposne.data
+      data: resposne.data,
     });
-
   } catch (error) {
     // log helpful error info
-    console.error("Error in getBookingDetails:", error.response?.data || error.message);
+    console.error(
+      "Error in getBookingDetails:",
+      error.response?.data || error.message
+    );
 
     // return structurd error response
     return res.status(500).json({
       success: false,
       message: "Failed to fecth booking details",
-      error: error.resposne?.data || error.message
+      error: error.resposne?.data || error.message,
     });
   }
 };
-
 
 export const releasePNR = async (req, res) => {
   try {
@@ -583,7 +650,8 @@ export const releasePNR = async (req, res) => {
     if (!TokenId || !BookingId || !Source || !EndUserIp) {
       return res.status(400).json({
         success: false,
-        message: "Missing required fields: TokenId, BookingId, Source, EndUserIp",
+        message:
+          "Missing required fields: TokenId, BookingId, Source, EndUserIp",
       });
     }
 
@@ -612,7 +680,8 @@ export const releasePNR = async (req, res) => {
       message: "Failed to release PNR",
       error: error.response?.data || error.message,
     });
-  }};
+  }
+};
 
 export const sendChangeRequest = async (req, res) => {
   try {
@@ -626,7 +695,7 @@ export const sendChangeRequest = async (req, res) => {
       CancellationType,
       Remarks,
       Sectors,
-      TicketId
+      TicketId,
     } = req.body;
 
     // Validate mandatory fields
@@ -642,7 +711,7 @@ export const sendChangeRequest = async (req, res) => {
       return res.status(400).json({
         success: false,
         message: "Missing mandatory fields",
-        missingFields: missing
+        missingFields: missing,
       });
     }
 
@@ -653,36 +722,48 @@ export const sendChangeRequest = async (req, res) => {
       BookingId: parseInt(BookingId, 10),
       RequestType: parseInt(RequestType, 10),
       CancellationType: parseInt(CancellationType, 10),
-      Remarks
+      Remarks,
     };
 
     // Apply TBO rules for Full vs Partial cancellation
-    if (RequestType === 1) { // FullCancellation
+    if (RequestType === 1) {
+      // FullCancellation
       // TBO does NOT accept TicketId/Sectors for full cancellation
       if (TicketId || (Sectors && Sectors.length > 0)) {
-        console.warn("TBO Rule: Removing TicketId/Sectors for FullCancellation");
+        console.warn(
+          "TBO Rule: Removing TicketId/Sectors for FullCancellation"
+        );
       }
-    } else if (RequestType === 2) { // PartialCancellation
+    } else if (RequestType === 2) {
+      // PartialCancellation
       // TBO requires TicketId or Sectors
-      if ((!TicketId && (!Sectors || Sectors.length === 0))) {
+      if (!TicketId && (!Sectors || Sectors.length === 0)) {
         return res.status(400).json({
           success: false,
-          message: "PartialCancellation requires TicketId or Sectors array"
+          message: "PartialCancellation requires TicketId or Sectors array",
         });
       }
 
       // Format TicketId or Sectors correctly
-      if (TicketId) requestBody.TicketId = Array.isArray(TicketId) ? TicketId.join(",") : String(TicketId);
+      if (TicketId)
+        requestBody.TicketId = Array.isArray(TicketId)
+          ? TicketId.join(",")
+          : String(TicketId);
       if (Sectors && Array.isArray(Sectors)) {
-        requestBody.Sectors = Sectors.map(s => ({
+        requestBody.Sectors = Sectors.map((s) => ({
           Origin: s.Origin,
           Destination: s.Destination,
-          TicketId: Array.isArray(s.TicketId) ? s.TicketId.join(",") : String(s.TicketId)
+          TicketId: Array.isArray(s.TicketId)
+            ? s.TicketId.join(",")
+            : String(s.TicketId),
         }));
       }
     }
 
-    console.log("Sending to TBO SendChangeRequest:", JSON.stringify(requestBody, null, 2));
+    console.log(
+      "Sending to TBO SendChangeRequest:",
+      JSON.stringify(requestBody, null, 2)
+    );
 
     // Call TBO API
     const tboResponse = await axios.post(
@@ -694,16 +775,18 @@ export const sendChangeRequest = async (req, res) => {
     return res.status(200).json({
       success: true,
       message: "Change request sent successfully",
-      data: tboResponse.data
+      data: tboResponse.data,
     });
-
   } catch (error) {
-    console.error("Error in sendChangeRequest:", error.response?.data || error.message);
+    console.error(
+      "Error in sendChangeRequest:",
+      error.response?.data || error.message
+    );
 
     return res.status(error.response?.status || 500).json({
       success: false,
       message: "Failed to send change request",
-      error: error.response?.data || error.message
+      error: error.response?.data || error.message,
     });
   }
 };
@@ -739,7 +822,10 @@ export const getChangeRequestStatus = async (req, res) => {
       data: resposne.data,
     });
   } catch (error) {
-    console.error("GetChangeRequestStatus Error:", error.resposne?.data || error.message);
+    console.error(
+      "GetChangeRequestStatus Error:",
+      error.resposne?.data || error.message
+    );
     return res.status(500).json({
       success: false,
       message: "Failed to get change request status",
@@ -750,9 +836,10 @@ export const getChangeRequestStatus = async (req, res) => {
 
 export const getCancellationCharges = async (req, res) => {
   try {
-    const { EndUserIp, TokenId, RequestType, BookingId, BookingMode } = req.body;
+    const { EndUserIp, TokenId, RequestType, BookingId, BookingMode } =
+      req.body;
 
-    // validation 
+    // validation
     if (!EndUserIp || !TokenId || !RequestType || !BookingId) {
       return res.status(400).json({
         success: false,
@@ -781,7 +868,10 @@ export const getCancellationCharges = async (req, res) => {
       data: resposne.data,
     });
   } catch (error) {
-    console.error("GetCancellationCharges Error:", error.resposne?.data || error.message);
+    console.error(
+      "GetCancellationCharges Error:",
+      error.resposne?.data || error.message
+    );
     return res.status(500).json({
       success: false,
       message: "Failed to get cancellation charges",
@@ -790,4 +880,62 @@ export const getCancellationCharges = async (req, res) => {
   }
 };
 
+//new
 
+export const uploadAirports = async (req, res) => {
+  try {
+    const filePath = req.file.path;
+
+    // Read Excel file
+    const workbook = xlsx.readFile(filePath);
+    const sheetName = workbook.SheetNames[0];
+    const sheetData = xlsx.utils.sheet_to_json(workbook.Sheets[sheetName]);
+
+    // Insert into DB
+    const records = sheetData.map((row) => ({
+      airport_name: row["AIRPORTNAME"],
+      airport_code: row["AIRPORTCODE"],
+      city_name: row["CITYNAME"],
+      city_code: row["CITYCODE"],
+      country_code: row["COUNTRYCODE"],
+      country_name: row["COUNTRYNAME"],
+    }));
+
+    await AirportModel.bulkCreate(records);
+
+    res.status(200).json({ message: "Airports inserted successfully!" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Error uploading airports" });
+  }
+};
+
+export const getIndianAirports = async (req, res) => {
+  try {
+    const airports = await AirportModel.findAll({
+      where: { country_name: "India" },
+      attributes: [
+        "airport_name",
+        "airport_code",
+        "city_name",
+        "city_code",
+        "country_code",
+        "country_name",
+      ],
+    });
+
+    res.status(200).json({
+      status: true,
+      message: "Indian airports fetched successfully",
+      total: airports.length,
+      data: airports,
+    });
+  } catch (error) {
+    console.error("Error fetching Indian airports:", error);
+    res.status(500).json({
+      status: false,
+      message: "Server error",
+      error: error.message,
+    });
+  }
+};

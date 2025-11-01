@@ -10,62 +10,13 @@ import { preBookHotelService } from "./Api_Controller.js";
 import { callBookHotelAPI } from "./Api_Controller.js";
 import Users from "../Models/ApiModel/UserModel.js";
 
-
 // import { bookHotel } from "../services/bookHotel.js";
 // import { bookFlight } from "../services/bookFlight.js";
 // import { bookCab } from "../services/bookCab.js";
 // import { bookGuide } from "../services/bookGuide.js";
 // import { bookInsurance } from "../services/bookInsurance.js";
 
-/**
- * 1) Create booking draft (from 3rd-party snapshot)
- * Body: { userId, serviceType, serviceProviderId, serviceName, serviceDetails, startDate, endDate, totalAmount, currency }
- */
-// export const createBookingDraft = async (req, res) => {
-//   try {
-//     const {
-//       userId,
-//       serviceType, // "hotel" | "flight" | "cab" | "guide" | "insurance"
-//       serviceProviderId,
-//       serviceName,
-//       serviceDetails, // flexible JSON
-//       startDate,
-//       endDate,
-//       totalAmount,
-//       currency = "INR",
-//     } = req.body;
-//     if (!userId || !serviceType || !totalAmount) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "userId, serviceType and totalAmount are required",
-//       });
-//     }
-//     console.log("createBookingDraft req.body:", req.body);
-
-//     const bookingId = `BK_${Date.now()}`;
-
-//     const draft = await bookings.create({
-//       bookingId,
-//       userId,
-//       serviceType,
-//       serviceProviderId,
-//       serviceName,
-//       serviceDetails, // full JSON snapshot from the 3rd-party API
-//       startDate,
-//       endDate,
-//       totalAmount,
-//       currency,
-//       status: "pending",
-//     });
-
-//     return res.json({ success: true, booking: draft });
-//   } catch (err) {
-//     console.error("createBookingDraft", err);
-//     return res
-//       .status(500)
-//       .json({ success: false, message: "Unable to create booking draft" });
-//   }
-// };
+import { bookGuide } from "./Guide_Controller.js";
 
 export const createBookingDraft = async (req, res) => {
   try {
@@ -115,69 +66,6 @@ export const createBookingDraft = async (req, res) => {
   }
 };
 
-/**
- * 2) Initiate payment for a booking
- * Body: { bookingId }
- * Returns: { orderId, cashfree: <PGCreateOrder response> }
- */
-// below is working perfectly
-// export const initiateBookingPayment = async (req, res) => {
-//   try {
-//     const { bookingId } = req.body;
-//     console.log("req body in initiateBookingPayment", req.body);
-//     const booking = await bookings.findOne({ where: { bookingId } });
-//     if (!booking)
-//       return res
-//         .status(404)
-//         .json({ success: false, message: "Booking not found" });
-
-//     // const orderId = generateOrderId();
-
-//     // Create payment row (pending)
-
-//     // Create Cashfree PG order
-//     const request = {
-//       order_amount: Number(booking.totalAmount),
-//       order_currency: booking.currency,
-//       customer_details: {
-//         customer_id: String(booking.userId),
-//         customer_phone: "9878765456",
-//         customer_name: "vivek",
-//         customer_email: "vivek@gmail.com",
-//       },
-//       // Optionally:
-//       order_meta: {
-//         return_url: `${process.env.FRONTEND_URL}/payment-status?order_id={order_id}`,
-//         notify_url: `${process.env.BACKEND_URL}/api/webhook/cashfree`,
-//       },
-//     };
-
-//     const cfRes = await cashfree.PGCreateOrder(request);
-//     const cfOrderId = cfRes.data.order_id;
-//     // Save in DB
-//     await payments.create({
-//       bookingId,
-//       userId: booking.userId,
-//       cashfreeOrderId: cfOrderId,
-//       amount: booking.totalAmount,
-//       currency: booking.currency,
-//       paymentStatus: "pending",
-//     });
-
-//     // return res.json({ success: true, orderId, cashfree: cfRes.data });
-//     return res.json({
-//       success: true,
-//       cashfreeOrderId: cfOrderId,
-//       paymentSessionId: cfRes.data.payment_session_id,
-//     });
-//   } catch (err) {
-//     console.error("initiateBookingPayment", err?.response?.data || err);
-//     return res
-//       .status(500)
-//       .json({ success: false, message: "Unable to initiate payment" });
-//   }
-// };
-
 export const initiateBookingPayment = async (req, res) => {
   try {
     const { bookingId } = req.body;
@@ -190,7 +78,10 @@ export const initiateBookingPayment = async (req, res) => {
         .status(404)
         .json({ success: false, message: "Booking not found" });
 
-    console.log("boolkinh data in initiatebookingpaymenbt", JSON.stringify(booking, null, 2))
+    console.log(
+      "boolkinh data in initiatebookingpaymenbt",
+      JSON.stringify(booking, null, 2)
+    );
 
     // 2️⃣ PreBook hotel if serviceType is hotel
     if (booking.serviceType === "hotel") {
@@ -260,13 +151,6 @@ export const initiateBookingPayment = async (req, res) => {
   }
 };
 
-/**
- * 3) Webhook: verify signature → update payment → confirm booking
- * Cashfree will post here. Make sure server keeps rawBody for verification (see server.ts)
- */
-
-// helper used by getPaymentStatus and/or direct /verify call
-
 export const cashfreeWebhook = async (req, res) => {
   try {
     const raw = req.rawBody;
@@ -315,7 +199,6 @@ export const cashfreeWebhook = async (req, res) => {
         });
         console.log("booking before call book hotel api", booking);
         if (booking) {
-
           try {
             let vendorResp;
 
@@ -339,23 +222,7 @@ export const cashfreeWebhook = async (req, res) => {
                   IsVoucherBooking: false,
                   NetAmount: room?.NetAmount,
                   HotelRoomsDetails: booking.HotelRoomsDetails,
-                  // HotelRoomsDetails: [
-                  //   {
-                  //     RoomIndex: 1,
-                  //     RoomTypeName: room?.Name?.[0],
-                  //     Price: room?.TotalFare,
-                  //     Amount: room?.NetAmount,
-                  //   },
-                  // ],
-                  // HotelPassenger: [
-                  //   {
-                  //     Title: "Mr",
-                  //     FirstName: "Test",
-                  //     LastName: "User",
-                  //     Age:
-                  //       serviceDetails?.PaxRooms?.[0]?.ChildrenAges?.[0] || 30,
-                  //   },
-                  // ],
+
                   IsPackageFare:
                     prebookData.ValidationInfo?.PackageFare || false,
                   IsPackageDetailsMandatory:
@@ -372,9 +239,9 @@ export const cashfreeWebhook = async (req, res) => {
               // case "cab":
               //   vendorResp = await bookCab(booking.serviceDetails);
               //   break;
-              // case "guide":
-              //   vendorResp = await bookGuide(booking.serviceDetails);
-              //   break;
+              case "guide":
+                vendorResp = await bookGuide(booking.serviceDetails);
+                break;
               // case "insurance":
               //   vendorResp = await bookInsurance(booking.serviceDetails);
               //   break;
@@ -485,9 +352,9 @@ export const verifyOrderStatus_internal = async ({ orderId }) => {
 
   const status = normalizeStatus(
     latest.payment_status ||
-    latest.status ||
-    latest.paymentStatus ||
-    cfOrder.order_status
+      latest.status ||
+      latest.paymentStatus ||
+      cfOrder.order_status
   );
 
   await payments.update(
@@ -616,8 +483,6 @@ export const verifyOrderStatus = async (req, res) => {
     });
   }
 };
-
-// in your controller file (replace existing getPaymentStatus)
 
 export const getPaymentStatus = async (req, res) => {
   try {
