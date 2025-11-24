@@ -34,7 +34,7 @@ const Guide = sequelize.define(
     chargesPerDay: {
       type: DataTypes.FLOAT,
       allowNull: false,
-      defaultValue: "300",
+   
     },
 
     // Keep password
@@ -156,7 +156,7 @@ const Guide = sequelize.define(
     },
     status: {
       type: DataTypes.ENUM("Pending", "Approved", "Rejected"),
-      defaultValue: "Pending",
+      defaultValue: "Approved",
       allowNull: false,
     },
 

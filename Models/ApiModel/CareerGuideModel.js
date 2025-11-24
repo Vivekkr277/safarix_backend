@@ -13,11 +13,11 @@ const CareerGuide = sequelize.define('CareerGuides', {
     type: DataTypes.STRING,
     allowNull: false,
   },
-  
-   gender: {
-      type: DataTypes.STRING,
-      allowNull: true,
-    },
+
+  gender: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
 
   emailAddress: {
     type: DataTypes.STRING,
@@ -33,20 +33,20 @@ const CareerGuide = sequelize.define('CareerGuides', {
     type: DataTypes.STRING,
     allowNull: true,
   },
-  
-    city: {
-      type: DataTypes.STRING,
-      allowNull: true,
-    },
-    state: {
-      type: DataTypes.STRING,
-      allowNull: true,
-    },
-    country: {
-      type: DataTypes.STRING,
-      allowNull: true,
-    },
-    
+
+  city: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+  state: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+  country: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+
   professionalSummary: {
     type: DataTypes.TEXT,
     allowNull: true,

@@ -16,11 +16,9 @@ import {
     renderUserList, deleteUser, addcabform, addCab, addguideform, addGuide,
     addbannerform, addBanner, getAllBanners,
     addFaqForm, addFAQs, listFAQs,
-    addDriver, addDriverForm, getAllCabs,
-    getAllDrivers, getAllGuides, cabAssignment,
-    updateCabAssignTo, getAllAssignCab, addTestimonial, addTestimonialForm, getTestimonialsList,
-    deleteTestimonial, deleteCab, deleteguide, deleteDriver, deleteBanner,
-    deleteFAQ, editCabForm, updateCab, editDriverForm, updateDriver,
+     getAllGuides,  addTestimonial, addTestimonialForm, getTestimonialsList,
+    deleteTestimonial,  deleteguide,  deleteBanner,
+    deleteFAQ,
     editGuideForm, updateGuide, editBannerForm, updateBanner, editTestimonialForm,
     updateTestimonial, editFaqForm, updateFaq, renderMarkDriverUnavailable,
     renderMarkGuideUnavailable, listGuideUnavailabilities, editUnavailableGuide,
@@ -57,25 +55,25 @@ router.post('/users/delete/:id', deleteUser);
 
 // __Cab Routes__
 
-router.get('/addcabform', isAdminLoggedIn, addcabform);
-router.post('/cab/add', uploadCabImage, addCab);
-router.get('/cab/list', getAllCabs);
-router.get('/cab/edit/:id', editCabForm);
-router.post('/cab/update/:id', upload.single('image'), updateCab);
-router.post('/cab/delete/:id', deleteCab);
+// router.get('/addcabform', isAdminLoggedIn, addcabform);
+// router.post('/cab/add', uploadCabImage, addCab);
+// router.get('/cab/list', getAllCabs);
+// router.get('/cab/edit/:id', editCabForm);
+// router.post('/cab/update/:id', upload.single('image'), updateCab);
+// router.post('/cab/delete/:id', deleteCab);
 
 // Driver routes
-router.get('/driver/addform', addDriverForm);
-router.post('/driver/add', uploadDriverPhoto, addDriver);
-router.get('/driver/list', getAllDrivers);
-router.get('/driver/edit/:id', editDriverForm);
-router.post('/driver/update/:id', upload.single('image'), updateDriver);
-router.post('/driver/delete/:id', deleteDriver);
-router.get("/driver/unavailable", renderMarkDriverUnavailable);
-router.post("/driver/unavailable", markDriverUnavailable);
-router.get('/cab/assign/form', cabAssignment);
-router.post('/cab/assign/to', updateCabAssignTo);
-router.get('/cab/assign/list', getAllAssignCab);
+// router.get('/driver/addform', addDriverForm);
+// router.post('/driver/add', uploadDriverPhoto, addDriver);
+// router.get('/driver/list', getAllDrivers);
+// router.get('/driver/edit/:id', editDriverForm);
+// router.post('/driver/update/:id', upload.single('image'), updateDriver);
+// router.post('/driver/delete/:id', deleteDriver);
+// router.get("/driver/unavailable", renderMarkDriverUnavailable);
+// router.post("/driver/unavailable", markDriverUnavailable);
+// router.get('/cab/assign/form', cabAssignment);
+// router.post('/cab/assign/to', updateCabAssignTo);
+// router.get('/cab/assign/list', getAllAssignCab);
 
 
 // __Guide Routes__

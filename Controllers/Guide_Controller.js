@@ -3,6 +3,7 @@ import CareerGuides from "../Models/ApiModel/CareerGuideModel.js"; // adjust pat
 import bookings from "../Models/ApiModel/BookingModel.js";
 import Users from "../Models/ApiModel/UserModel.js";
 import Guide from "../Models/AdminModel/GuideModel.js";
+import GuideBooking from "../Models/AdminModel/GuideBookingModel.js";
 
 export const guidelogin = async (req, res) => {
   res.send("hello guide you are login succefully");
@@ -145,54 +146,182 @@ export const rejectCareerGuide = async (req, res) => {
 
 //guide booking
 
+// export const bookGuide = async (booking) => {
+//   try {
+//     // Fetch user and guide info
+//     const user = await Users.findByPk(booking.userId);
+//     const guide = await Guide.findByPk(booking.serviceProviderId);
+
+//     if (!guide) {
+//       throw new Error("Guide not found");
+//     }
+
+
+//     // Example: create a structured vendorResp-like response
+//     const vendorResp = {
+//       status: "success",
+//       message: "Guide booking confirmed successfully",
+//       bookingDetails: {
+//         guideId: guide.id,
+//         guideName: guide.name,
+//         startDate: booking.serviceDetails.startDate,
+//         endDate: booking.serviceDetails.endDate,
+//          city: guide.city,
+//         totalAmount: booking.totalAmount,
+//         user: {
+//           id: user.id,
+//           name: user.name,
+//           email: user.email,
+//         },
+//       },
+//     };
+
+//     // Update booking table
+//     await bookings.update(
+//       {
+//         status: "confirmed",
+//         vendorResponse: vendorResp,
+//       },
+//       { where: { id: booking.id } }
+//     );
+
+//     return vendorResp;
+//   } catch (err) {
+//     console.error("Error booking guide:", err);
+//     return {
+//       status: "failed",
+//       message: err.message || "Guide booking failed",
+//     };
+//   }
+// };
+
+
+
+
+// export const bookGuide = async (booking) => {
+//   try {
+//     console.log("Booking payload received:", booking);
+
+//     // 1️⃣ Validate required fields
+//     if (!booking.guideId || !booking.startDate || !booking.endDate) {
+//       throw new Error("Missing required fields: guideId, startDate, endDate");
+//     }
+
+//     // 2️⃣ Fetch guide
+//     const guide = await Guide.findOne({ where: { guideId: booking.guideId } });
+//     if (!guide) throw new Error("Guide not found");
+
+//     // 3️⃣ Create guide booking
+//     const guideBookingRecord = await GuideBooking.create({
+//       guideId: booking.guideId,
+//       BookingStartDate: booking.startDate,
+//       BookingEndDate: booking.endDate,
+//     });
+
+//     // 4️⃣ Vendor response object
+//     const vendorResp = {
+//       status: "success",
+//       message: "Guide booked successfully",
+//       bookingId: guideBookingRecord.id,
+//       guideDetails: {
+//         guideId: guide.guideId,
+//         guideName: guide.fullName,
+//         city: guide.city,
+//         startDate: booking.startDate,
+//         endDate: booking.endDate,
+//       },
+//       totalAmount: booking.totalAmount,
+//     };
+
+//     // 5️⃣ Update main bookings table
+//     if (booking.bookingId) {
+//       await bookings.update(
+//         {
+//           status: "confirmed",
+//           vendorResponse: vendorResp,
+//         },
+//         { where: { bookingId: booking.bookingId } }
+//       );
+//     }
+
+//     return vendorResp;
+//   } catch (err) {
+//     console.error("Guide booking error:", err);
+
+//     return {
+//       status: "failed",
+//       message: err.message || "Guide booking failed",
+//     };
+//   }
+// };
+
 export const bookGuide = async (booking) => {
   try {
-    // Fetch user and guide info
-    const user = await Users.findByPk(booking.userId);
-    const guide = await Guide.findByPk(booking.serviceProviderId);
+    console.log("Booking payload received:", booking);
 
-    if (!guide) {
-      throw new Error("Guide not found");
+    // 1️⃣ Validate required fields
+    if (!booking.guideId || !booking.startDate || !booking.endDate) {
+      throw new Error("Missing required fields: guideId, startDate, endDate");
     }
 
-    // Basic validation
-    if (!booking.serviceDetails?.selectedDate) {
-      throw new Error("Selected date missing for guide booking");
+    // 2️⃣ Guide exists?
+    const guide = await Guide.findOne({ where: { guideId: booking.guideId } });
+    if (!guide) throw new Error("Guide not found");
+
+    // 3️⃣ Duplicate booking check
+    const existingBooking = await GuideBooking.findOne({
+      where: {
+        guideId: booking.guideId,
+        BookingStartDate: booking.startDate,
+        BookingEndDate: booking.endDate,
+      }
+    });
+
+    if (existingBooking) {
+      throw new Error("This guide is already booked for the selected dates");
     }
 
-    // Example: create a structured vendorResp-like response
+    // 4️⃣ Create booking
+    const guideBookingRecord = await GuideBooking.create({
+      guideId: booking.guideId,
+      BookingStartDate: booking.startDate,
+      BookingEndDate: booking.endDate,
+    });
+
+    // 5️⃣ Build vendor response
     const vendorResp = {
       status: "success",
-      message: "Guide booking confirmed successfully",
-      bookingDetails: {
-        guideId: guide.id,
-        guideName: guide.name,
-        date: booking.serviceDetails.selectedDate,
+      message: "Guide booked successfully",
+      bookingId: guideBookingRecord.id,
+      guideDetails: {
+        guideId: guide.guideId,
+        guideName: guide.fullName,
         city: guide.city,
-        totalAmount: booking.totalAmount,
-        user: {
-          id: user.id,
-          name: user.name,
-          email: user.email,
-        },
+        startDate: booking.startDate,
+        endDate: booking.endDate,
       },
+      totalAmount: booking.totalAmount,
     };
 
-    // Update booking table
-    await bookings.update(
-      {
-        status: "confirmed",
-        vendorResponse: vendorResp,
-      },
-      { where: { id: booking.id } }
-    );
+    // 6️⃣ Update main booking table
+    if (booking.bookingId) {
+      await bookings.update(
+        {
+          status: "confirmed",
+          vendorResponse: vendorResp,
+        },
+        { where: { bookingId: booking.bookingId } }
+      );
+    }
 
     return vendorResp;
   } catch (err) {
-    console.error("Error booking guide:", err);
+    console.error("Guide booking error:", err);
+
     return {
       status: "failed",
       message: err.message || "Guide booking failed",
     };
   }
 };
+

@@ -449,22 +449,22 @@
 
           </div>
 
-          <!-- Status Section -->
+          <!-- Charges Section -->
           <div class="card mb-4">
             <div class="card-header">
-              <h3 class="card-title">Admin Section</h3>
+              <h3 class="card-title">Charges</h3>
             </div>
             <div class="card-body">
-              <div class="row">
-                <div class="col-md-6 mb-3">
-                  <label class="form-label">Status</label>
-                  <select class="form-control" name="status">
-                    <option value="Pending">Pending</option>
-                    <option value="Approved">Approved</option>
-                    <option value="Rejected">Rejected</option>
-                  </select>
+              <div id="chargesPerDay">
+                <div class="row  mb-3">
+                  <div class="col-md-5">
+                    <label class="form-label">Charges Per Day</label>
+                    <input type="number" class="form-control" name="chargesPerDay" required />
+                  </div>
+
                 </div>
               </div>
+
             </div>
           </div>
 
@@ -633,7 +633,7 @@
     }
   });
 
-    // Utility function for validation
+  // Utility function for validation
   function validateContact(inputEl, errorEl) {
     const value = inputEl.value.trim();
 

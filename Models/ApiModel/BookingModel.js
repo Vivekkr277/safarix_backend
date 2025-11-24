@@ -25,7 +25,7 @@ const bookings = sequelize.define(
     currency: { type: DataTypes.STRING, allowNull: false, defaultValue: "INR" },
     startDate: { type: DataTypes.DATE, allowNull: false },
     endDate: { type: DataTypes.DATE, allowNull: true },
-    serviceProviderId: { type: DataTypes.STRING, allowNull: true },
+    serviceProviderId: { type: DataTypes.INTEGER, allowNull: true },
     serviceDetails: { type: DataTypes.JSON, allowNull: true },
     HotelRoomsDetails: { type: DataTypes.JSON, allowNull: true },
     prebookResponse: { type: DataTypes.JSON, allowNull: true },

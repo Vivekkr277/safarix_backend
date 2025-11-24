@@ -450,8 +450,24 @@
             </div>
           </div>
 
-          <!-- Admin Section -->
+            <!-- Charges Section -->
+          <div class="card mb-4">
+            <div class="card-header">
+              <h3 class="card-title">Charges</h3>
+            </div>
+            <div class="card-body">
+              <div id="chargesPerDay">
+                <div class="row  mb-3">
+                  <div class="col-md-5">
+                    <label class="form-label">Charges Per Day</label>
+                    <input type="number" value="{{guide.chargesPerDay}}" class="form-control" name="chargesPerDay" required />
+                  </div>
 
+                </div>
+              </div>
+
+            </div>
+          </div>
 
           <div class="mb-4">
             <button type="submit" class="btn btn-primary">Update Guide</button>

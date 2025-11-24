@@ -6,7 +6,7 @@ import {
 } from "../services/cashfree-service.js";
 import { bookHotel } from "./Api_Controller.js";
 import axios from "axios";
-import { preBookHotelService } from "./Api_Controller.js";
+import { preBookHotelService, preBookBusService } from "./Api_Controller.js";
 import { callBookHotelAPI } from "./Api_Controller.js";
 import Users from "../Models/ApiModel/UserModel.js";
 
@@ -89,8 +89,7 @@ export const initiateBookingPayment = async (req, res) => {
         const prebookData = await preBookHotelService(
           booking.serviceDetails.BookingCode
         );
-        console.log("PreBook successful:", prebookData);
-
+      
         // Optionally, store prebook response in booking
         await bookings.update(
           { prebookResponse: prebookData },
@@ -104,6 +103,28 @@ export const initiateBookingPayment = async (req, res) => {
           error: err.response?.data || err.message,
         });
       }
+    }
+    // \ prebook bus if serviceType is bus
+    else if (booking.serviceType === "bus") {
+       try {
+        const prebookData = await preBookBusService(
+          booking.serviceDetails.BookingCode
+        );
+      
+        // Optionally, store prebook response in booking
+        await bookings.update(
+          { prebookResponse: prebookData },
+          { where: { bookingId } }
+        );
+      } catch (err) {
+        console.error("PreBook failed:", err.message || err);
+        return res.status(500).json({
+          success: false,
+          message: "PreBook failed, cannot initiate payment",
+          error: err.response?.data || err.message,
+        });
+      }
+      // Implement pre-book logic for bus if needed
     }
 
     const userData = await Users.findOne({ where: { id: booking.userId } });
@@ -240,7 +261,13 @@ export const cashfreeWebhook = async (req, res) => {
               //   vendorResp = await bookCab(booking.serviceDetails);
               //   break;
               case "guide":
-                vendorResp = await bookGuide(booking.serviceDetails);
+                vendorResp = await bookGuide({
+                  guideId: booking.serviceDetails.guideId,
+                  startDate: booking.serviceDetails.startDate,
+                  endDate: booking.serviceDetails.endDate,
+                  totalAmount: booking.totalAmount,
+                  bookingId: booking.bookingId
+                });
                 break;
               // case "insurance":
               //   vendorResp = await bookInsurance(booking.serviceDetails);
@@ -352,9 +379,9 @@ export const verifyOrderStatus_internal = async ({ orderId }) => {
 
   const status = normalizeStatus(
     latest.payment_status ||
-      latest.status ||
-      latest.paymentStatus ||
-      cfOrder.order_status
+    latest.status ||
+    latest.paymentStatus ||
+    cfOrder.order_status
   );
 
   await payments.update(

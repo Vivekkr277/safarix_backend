@@ -79,179 +79,64 @@ export const AdminRegister = async (req, res) => {
 
 export const renderAdminLogin = async (req, res) => {
     try {
+       const loggedInAdmin = req.session.admin;
+       console.log("Logged in admin:", loggedInAdmin);
+        if (loggedInAdmin) {
+            return res.redirect("/dashboard");
+        }
         return res.render("AdminView/adminlogin");
+
     } catch (err) {
         console.log(err);
     }
 };
 
 
-//  export const AdminLogin = async (req, res) => {
-//     try {
-//         const { email, password } = req.body;
-
-//         // Validate input
-//         if (!email || !password) {
-//             return res.status(400).json({
-//                 success: false,
-//                 message: "All fields are required"
-//             });
-//         }
-
-//         // Check if the user exists
-//         const admin = await AdminModel.findOne({ where: { email } });
-//         if (!admin) {
-//             return res.status(401).json({
-//                 success: false,
-//                 message: "User not found"
-//             });
-//         }
-
-//         const isValid = await bcrypt.compare(password, admin.password);
-//         if (!isValid) {
-//             return res.status(401).json({
-//                 success: false,
-//                 message: "Invalid password"
-//             });
-//         }
-
-//         // Generate access and refresh tokens
-//         const token = jwt.sign({ id: admin.id }, process.env.ACCESS_TOKEN_SECRET, { expiresIn: '1h' });
-//         const refreshToken = jwt.sign({ id: admin.id }, process.env.ACCESS_TOKEN_SECRET, { expiresIn: '7d' });
-//         // Save refresh token in the database
-
-//         admin.refreshToken = refreshToken;
-//         await admin.save();
-//         // Store user info in session (optional, if you're not fully stateless)
-//         req.session.admin = {
-//             id: admin.id,
-//             fullname: admin.fullname,
-//             email: admin.email,
-//             phonenumber: admin.phonenumber,
-//             token,
-//             refreshToken
-//         };
-
-//         const adminsession = req.session.admin;
-
-//         console.log("Admin session:", adminsession)
-
-//         return res.redirect('/dashboard');
-
-//     } catch (error) {
-//         console.error(error);
-//         return res.status(500).json({
-//             success: false,
-//             message: "Internal server error"
-//         });
-//     }
-// };
-
-
-// export const AdminLogin = async (req, res) => {
-//   try {
-//     const { email, password } = req.body;
-
-//     // Validate input
-//     if (!email || !password) {
-//       req.flash("error", "All fields are required");
-//       return res.redirect("/admin/login"); // Redirect back to login page
-//     }
-
-//     // Check if the user exists
-//     const admin = await AdminModel.findOne({ where: { email } });
-//     if (!admin) {
-//       req.flash("error", "User not found");
-//       return res.redirect("/admin/login");
-//     }
-
-//     // Compare password
-//     const isValid = await bcrypt.compare(password, admin.password);
-//     if (!isValid) {
-//       req.flash("error", "Incorrect password");
-//       return res.redirect("/admin/login");
-//     }
-
-//     // Generate tokens
-//     const token = jwt.sign(
-//       { id: admin.id },
-//       process.env.ACCESS_TOKEN_SECRET,
-//       { expiresIn: "1h" }
-//     );
-//     const refreshToken = jwt.sign(
-//       { id: admin.id },
-//       process.env.ACCESS_TOKEN_SECRET,
-//       { expiresIn: "7d" }
-//     );
-
-//     // Save refresh token in DB
-//     admin.refreshToken = refreshToken;
-//     await admin.save();
-
-//     // Store in session
-//     req.session.admin = {
-//       id: admin.id,
-//       fullname: admin.fullname,
-//       email: admin.email,
-//       phonenumber: admin.phonenumber,
-//       token,
-//       refreshToken,
-//     };
-
-//     // Success flash
-//     req.flash("success", `Welcome back, ${admin.fullname}!`);
-//     return res.redirect("/dashboard");
-//   } catch (error) {
-//     console.error("Login error:", error);
-//     req.flash("error", "Internal Server Error. Please try again later.");
-//     return res.redirect("/admin/login");
-//   }
-// };
 
 
 export const AdminLogin = async (req, res) => {
-  try {
-    const { email, password } = req.body;
+    try {
+        const { email, password } = req.body;
 
-    if (!email || !password) {
-      req.flash("error", "All fields are required");
-      return res.redirect("/");
+        if (!email || !password) {
+            req.flash("error", "All fields are required");
+            return res.redirect("/");
+        }
+
+        const admin = await AdminModel.findOne({ where: { email } });
+        if (!admin) {
+            req.flash("error", "User not found");
+            return res.redirect("/");
+        }
+
+        const isValid = await bcrypt.compare(password, admin.password);
+        if (!isValid) {
+            req.flash("error", "Invalid password");
+            return res.redirect("/");
+        }
+
+        // Generate tokens
+        const token = jwt.sign({ id: admin.id }, process.env.ACCESS_TOKEN_SECRET, { expiresIn: "1h" });
+        const refreshToken = jwt.sign({ id: admin.id }, process.env.ACCESS_TOKEN_SECRET, { expiresIn: "7d" });
+
+        admin.refreshToken = refreshToken;
+        await admin.save();
+
+        req.session.admin = {
+            id: admin.id,
+            fullname: admin.fullname,
+            email: admin.email,
+            phonenumber: admin.phonenumber,
+            token,
+            refreshToken
+        };
+        return res.redirect("/dashboard");
+
+    } catch (error) {
+        console.error(error);
+        req.flash("error", "Internal server error");
+        return res.redirect("/adminlogin");
     }
-
-    const admin = await AdminModel.findOne({ where: { email } });
-    if (!admin) {
-      req.flash("error", "User not found");
-      return res.redirect("/");
-    }
-
-    const isValid = await bcrypt.compare(password, admin.password);
-    if (!isValid) {
-      req.flash("error", "Invalid password");
-      return res.redirect("/");
-    }
-
-    // Generate tokens
-    const token = jwt.sign({ id: admin.id }, process.env.ACCESS_TOKEN_SECRET, { expiresIn: "1h" });
-    const refreshToken = jwt.sign({ id: admin.id }, process.env.ACCESS_TOKEN_SECRET, { expiresIn: "7d" });
-
-    admin.refreshToken = refreshToken;
-    await admin.save();
-
-    req.session.admin = {
-      id: admin.id,
-      fullname: admin.fullname,
-      email: admin.email,
-      phonenumber: admin.phonenumber,
-      token,
-      refreshToken
-    };
-    return res.redirect("/dashboard");
-
-  } catch (error) {
-    console.error(error);
-    req.flash("error", "Internal server error");
-    return res.redirect("/adminlogin");
-  }
 };
 
 
@@ -350,73 +235,73 @@ export const AdminProfile = (req, res) => {
 };
 
 export const updateAdminProfile = async (req, res) => {
-  try {
-    const adminSession = req.session.admin;
-    if (!adminSession) {
-      return res.redirect('/dashboard'); // Redirect if not logged in
+    try {
+        const adminSession = req.session.admin;
+        if (!adminSession) {
+            return res.redirect('/dashboard'); // Redirect if not logged in
+        }
+
+        const { fullname, email, phonenumber } = req.body;
+        let error = null;
+
+        // 🔹 1️⃣ Full name validation
+        if (!fullname || fullname.trim().length < 2) {
+            error = "Full name must be at least 2 characters long.";
+        }
+
+        // 🔹 2️⃣ Gmail validation
+        const gmailRegex = /^[a-zA-Z0-9._%+-]+@gmail\.com$/;
+        if (!error && (!email || !gmailRegex.test(email))) {
+            error = "Please enter a valid Gmail address (e.g., example@gmail.com).";
+        }
+
+        // 🔹 3️⃣ Phone number validation
+        const phoneRegex = /^\d{10}$/;
+        if (!error && (!phonenumber || !phoneRegex.test(phonenumber))) {
+            error = "Phone number must be exactly 10 digits (numbers only).";
+        }
+
+        // 🔹 If validation fails → re-render with existing input + error message
+        if (error) {
+            const admin = {
+                ...adminSession,
+                fullname: fullname || "",
+                email: email || "",
+                phonenumber: phonenumber || "",
+            };
+            return res.render('AdminView/adminprofile', { admin, error });
+        }
+
+        // 🔹 UPDATE DATABASE
+        await AdminModel.update(
+            {
+                fullname: fullname.trim(),
+                email: email.trim(),
+                phonenumber: phonenumber.trim(),
+            },
+            { where: { id: adminSession.id } }
+        );
+
+        // 🔹 UPDATE SESSION DATA
+        req.session.admin.fullname = fullname.trim();
+        req.session.admin.email = email.trim();
+        req.session.admin.phonenumber = phonenumber.trim();
+        return res.redirect('/dashboard');
+
+        // 🔹 SUCCESS → Redirect back with success message
+        // return res.render('AdminView/adminprofile', {
+        //   admin: req.session.admin,
+        //   success: "Profile updated successfully!",
+
+        // });
+
+    } catch (err) {
+        console.error("Update Admin Profile Error:", err);
+        return res.render('AdminView/adminprofile', {
+            admin: req.session.admin,
+            error: "Internal Server Error. Please try again later.",
+        });
     }
-
-    const { fullname, email, phonenumber } = req.body;
-    let error = null;
-
-    // 🔹 1️⃣ Full name validation
-    if (!fullname || fullname.trim().length < 2) {
-      error = "Full name must be at least 2 characters long.";
-    }
-
-    // 🔹 2️⃣ Gmail validation
-    const gmailRegex = /^[a-zA-Z0-9._%+-]+@gmail\.com$/;
-    if (!error && (!email || !gmailRegex.test(email))) {
-      error = "Please enter a valid Gmail address (e.g., example@gmail.com).";
-    }
-
-    // 🔹 3️⃣ Phone number validation
-    const phoneRegex = /^\d{10}$/;
-    if (!error && (!phonenumber || !phoneRegex.test(phonenumber))) {
-      error = "Phone number must be exactly 10 digits (numbers only).";
-    }
-
-    // 🔹 If validation fails → re-render with existing input + error message
-    if (error) {
-      const admin = {
-        ...adminSession,
-        fullname: fullname || "",
-        email: email || "",
-        phonenumber: phonenumber || "",
-      };
-      return res.render('AdminView/adminprofile', { admin, error });
-    }
-
-    // 🔹 UPDATE DATABASE
-    await AdminModel.update(
-      {
-        fullname: fullname.trim(),
-        email: email.trim(),
-        phonenumber: phonenumber.trim(),
-      },
-      { where: { id: adminSession.id } }
-    );
-
-    // 🔹 UPDATE SESSION DATA
-    req.session.admin.fullname = fullname.trim();
-    req.session.admin.email = email.trim();
-    req.session.admin.phonenumber = phonenumber.trim();
-    return res.redirect('/dashboard');
-
-    // 🔹 SUCCESS → Redirect back with success message
-    // return res.render('AdminView/adminprofile', {
-    //   admin: req.session.admin,
-    //   success: "Profile updated successfully!",
-     
-    // });
-
-  } catch (err) {
-    console.error("Update Admin Profile Error:", err);
-    return res.render('AdminView/adminprofile', {
-      admin: req.session.admin,
-      error: "Internal Server Error. Please try again later.",
-    });
-  }
 };
 
 
@@ -686,11 +571,11 @@ export const addGuide = async (req, res) => {
             idProofNumber,
             canDrive,
             driverLicense,
+            chargesPerDay
 
         } = req.body;
 
-        console.log("availability", availability);
-
+ 
         // ✅ Required field checks
         const missingFields = [];
         if (!fullName) missingFields.push("fullName");
@@ -700,6 +585,7 @@ export const addGuide = async (req, res) => {
         if (!city) missingFields.push("city");
         if (!state) missingFields.push("state");
         if (!country) missingFields.push("country");
+        if (!chargesPerDay) missingFields.push("chargesPerDay");
 
         if (missingFields.length > 0) {
             return res.status(400).json({
@@ -709,8 +595,7 @@ export const addGuide = async (req, res) => {
         }
 
         const password = generateRandomPassword(10); // ✅ Generate random password
-        console.log("password", password);
-
+ 
         // ✅ Hash the password
         const encryptedPassword = await bcrypt.hash(password, 10);
 
@@ -752,6 +637,7 @@ export const addGuide = async (req, res) => {
             communicationRating,
             problemSolvingRating,
             otherTourType,
+            chargesPerDay
         });
 
 
@@ -811,7 +697,7 @@ export const getAllGuides = async (req, res) => {
         });
 
 
-        
+
 
         return res.render('AdminView/guidelist', {
             admin,
@@ -829,75 +715,75 @@ export const getAllGuides = async (req, res) => {
 
 
 export const getGuides = async (req, res) => {
-  try {
-    const { filter } = req.query;
+    try {
+        const { filter } = req.query;
 
-    // Use a date representing "today" (midnight) to compare with date ranges.
-    // If your DB column is DATEONLY you can use todayStr (YYYY-MM-DD); if it's DATE/TIMESTAMP use startOfToday.
-    const now = new Date();
-    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    // const todayStr = now.toISOString().slice(0, 10); // alternative for DATEONLY
+        // Use a date representing "today" (midnight) to compare with date ranges.
+        // If your DB column is DATEONLY you can use todayStr (YYYY-MM-DD); if it's DATE/TIMESTAMP use startOfToday.
+        const now = new Date();
+        const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        // const todayStr = now.toISOString().slice(0, 10); // alternative for DATEONLY
 
-    // 1) fetch active unavailability records ONCE
-    const unavailableRecords = await GuideUnavailability.findAll({
-      where: {
-        startDate: { [Op.lte]: startOfToday },
-        endDate: { [Op.gte]: startOfToday },
-        // If using DATEONLY, replace startOfToday with todayStr above
-      },
-      attributes: ["guideId"],
-      raw: true,
-    });
+        // 1) fetch active unavailability records ONCE
+        const unavailableRecords = await GuideUnavailability.findAll({
+            where: {
+                startDate: { [Op.lte]: startOfToday },
+                endDate: { [Op.gte]: startOfToday },
+                // If using DATEONLY, replace startOfToday with todayStr above
+            },
+            attributes: ["guideId"],
+            raw: true,
+        });
 
-    const unavailableIds = unavailableRecords.map((r) => r.guideId);
+        const unavailableIds = unavailableRecords.map((r) => r.guideId);
 
-    // 2) build queries based on filter, safely handling empty unavailableIds
-    let guides = [];
-    if (filter === "available") {
-      const where = { status: "approved" };
-      if (unavailableIds.length) where.id = { [Op.notIn]: unavailableIds };
-      guides = await Guide.findAll({ where });
-    } else if (filter === "unavailable") {
-      if (unavailableIds.length) {
-        guides = await Guide.findAll({ where: { id: { [Op.in]: unavailableIds } } });
-      } else {
-        guides = []; // no currently unavailable guides
-      }
-    } else {
-      guides = await Guide.findAll({ where: { status: "approved" } });
+        // 2) build queries based on filter, safely handling empty unavailableIds
+        let guides = [];
+        if (filter === "available") {
+            const where = { status: "approved" };
+            if (unavailableIds.length) where.id = { [Op.notIn]: unavailableIds };
+            guides = await Guide.findAll({ where });
+        } else if (filter === "unavailable") {
+            if (unavailableIds.length) {
+                guides = await Guide.findAll({ where: { id: { [Op.in]: unavailableIds } } });
+            } else {
+                guides = []; // no currently unavailable guides
+            }
+        } else {
+            guides = await Guide.findAll({ where: { status: "approved" } });
+        }
+
+        // 3) counts
+        const availableGuidesCount = await Guide.count(
+            unavailableIds.length
+                ? { where: { status: "approved", id: { [Op.notIn]: unavailableIds } } }
+                : { where: { status: "approved" } }
+        );
+
+        // count distinct guideId so multiple unavailability rows for same guide don't inflate count
+        const unavailableGuidesCount = await GuideUnavailability.count({
+            where: {
+                startDate: { [Op.lte]: startOfToday },
+                endDate: { [Op.gte]: startOfToday },
+            },
+            distinct: true,
+            col: "guideId",
+        });
+
+        // 4) render
+        return res.render("AdminView/guideList", {
+            guides,
+            filter,
+            countUsers: {
+                availableGuides: availableGuidesCount,
+                unavailableGuides: unavailableGuidesCount,
+            },
+        });
+    } catch (error) {
+        console.error("Error fetching guides:", error);
+        req.flash("error", "Failed to fetch guides. Please try again later.");
+        return res.redirect("/dashboard");
     }
-
-    // 3) counts
-    const availableGuidesCount = await Guide.count(
-      unavailableIds.length
-        ? { where: { status: "approved", id: { [Op.notIn]: unavailableIds } } }
-        : { where: { status: "approved" } }
-    );
-
-    // count distinct guideId so multiple unavailability rows for same guide don't inflate count
-    const unavailableGuidesCount = await GuideUnavailability.count({
-      where: {
-        startDate: { [Op.lte]: startOfToday },
-        endDate: { [Op.gte]: startOfToday },
-      },
-      distinct: true,
-      col: "guideId",
-    });
-
-    // 4) render
-    return res.render("AdminView/guideList", {
-      guides,
-      filter,
-      countUsers: {
-        availableGuides: availableGuidesCount,
-        unavailableGuides: unavailableGuidesCount,
-      },
-    });
-  } catch (error) {
-    console.error("Error fetching guides:", error);
-    req.flash("error", "Failed to fetch guides. Please try again later.");
-    return res.redirect("/dashboard");
-  }
 };
 
 
@@ -962,6 +848,7 @@ export const updateGuide = async (req, res) => {
             idProofNumber,
             canDrive,
             driverLicense,
+            chargesPerDay
         } = req.body;
 
         const updateData = {
@@ -995,6 +882,7 @@ export const updateGuide = async (req, res) => {
             communicationRating,
             problemSolvingRating,
             otherTourType,
+            chargesPerDay
         };
 
         // Only update profileImage if a new file is uploaded
@@ -1067,393 +955,393 @@ export const viewGuideDetails = async (req, res) => {
 };
 // Driver Management
 
-export const addDriverForm = async (req, res) => {
-    try {
-        const admin = req.session.admin;
-        return res.render("AdminView/adddriver", { admin });
-    } catch (err) {
-        console.log(err);
-    }
-};
+// export const addDriverForm = async (req, res) => {
+//     try {
+//         const admin = req.session.admin;
+//         return res.render("AdminView/adddriver", { admin });
+//     } catch (err) {
+//         console.log(err);
+//     }
+// };
 
-export const addDriver = async (req, res) => {
-    try {
+// export const addDriver = async (req, res) => {
+//     try {
 
-        const encryptedPassword = encrypt(req.body.password);
-        // Required fields
-        const requiredFields = [
-            'name', 'licenseNumber', 'licenseExpiry',
-            'phone', 'city', 'state', 'country'
-        ];
+//         const encryptedPassword = encrypt(req.body.password);
+//         // Required fields
+//         const requiredFields = [
+//             'name', 'licenseNumber', 'licenseExpiry',
+//             'phone', 'city', 'state', 'country'
+//         ];
 
-        const missingFields = requiredFields.filter(field => !req.body[field]);
+//         const missingFields = requiredFields.filter(field => !req.body[field]);
 
-        if (missingFields.length > 0) {
-            req.flash('error', `Missing required fields: ${missingFields.join(', ')}`);
-            return res.redirect('/driver/addform');
-        }
+//         if (missingFields.length > 0) {
+//             req.flash('error', `Missing required fields: ${missingFields.join(', ')}`);
+//             return res.redirect('/driver/addform');
+//         }
 
-        // Expiry date check
-        const licenseExpiry = new Date(req.body.licenseExpiry);
-        if (licenseExpiry < new Date()) {
-            req.flash('error', 'License has already expired');
-            return res.redirect('/driver/addform');
-        }
+//         // Expiry date check
+//         const licenseExpiry = new Date(req.body.licenseExpiry);
+//         if (licenseExpiry < new Date()) {
+//             req.flash('error', 'License has already expired');
+//             return res.redirect('/driver/addform');
+//         }
 
-        // Check duplicate license or phone
-        const existingDriver = await DriverModel.findOne({
-            where: {
-                [Op.or]: [
-                    { licenseNumber: req.body.licenseNumber },
-                    { phone: req.body.phone }
-                ]
-            }
-        });
+//         // Check duplicate license or phone
+//         const existingDriver = await DriverModel.findOne({
+//             where: {
+//                 [Op.or]: [
+//                     { licenseNumber: req.body.licenseNumber },
+//                     { phone: req.body.phone }
+//                 ]
+//             }
+//         });
 
-        if (existingDriver) {
-            const conflicts = [];
-            if (existingDriver.licenseNumber === req.body.licenseNumber) {
-                conflicts.push('license number');
-            }
-            if (existingDriver.phone === req.body.phone) {
-                conflicts.push('phone number');
-            }
-            req.flash('error', `Driver with this ${conflicts.join(' and ')} already exists`);
-            return res.redirect('/driver/addform');
-        }
+//         if (existingDriver) {
+//             const conflicts = [];
+//             if (existingDriver.licenseNumber === req.body.licenseNumber) {
+//                 conflicts.push('license number');
+//             }
+//             if (existingDriver.phone === req.body.phone) {
+//                 conflicts.push('phone number');
+//             }
+//             req.flash('error', `Driver with this ${conflicts.join(' and ')} already exists`);
+//             return res.redirect('/driver/addform');
+//         }
 
-        // Save new driver
-        await DriverModel.create({
-            name: req.body.name,
-            licenseNumber: req.body.licenseNumber,
-            licenseExpiry: req.body.licenseExpiry,
-            phone: req.body.phone,
-            email: req.body.email || null,
-            password: encryptedPassword,
-            address: req.body.address || null,
-            city: req.body.city,
-            state: req.body.state,
-            country: req.body.country,
-            pincode: req.body.pincode || null,
-            experienceYears: req.body.experienceYears || 0,
-            isAvailable: req.body.isAvailable !== undefined ? req.body.isAvailable : true,
-            rating: 0.0,
-            profilePhoto: req.file ? req.file.filename : null,
-            aadharNumber: req.body.aadharNumber || null,
-            panNumber: req.body.panNumber || null,
-            bloodGroup: req.body.bloodGroup || null,
-            emergencyContact: req.body.emergencyContact || null,
-            isActive: true
-        });
+//         // Save new driver
+//         await DriverModel.create({
+//             name: req.body.name,
+//             licenseNumber: req.body.licenseNumber,
+//             licenseExpiry: req.body.licenseExpiry,
+//             phone: req.body.phone,
+//             email: req.body.email || null,
+//             password: encryptedPassword,
+//             address: req.body.address || null,
+//             city: req.body.city,
+//             state: req.body.state,
+//             country: req.body.country,
+//             pincode: req.body.pincode || null,
+//             experienceYears: req.body.experienceYears || 0,
+//             isAvailable: req.body.isAvailable !== undefined ? req.body.isAvailable : true,
+//             rating: 0.0,
+//             profilePhoto: req.file ? req.file.filename : null,
+//             aadharNumber: req.body.aadharNumber || null,
+//             panNumber: req.body.panNumber || null,
+//             bloodGroup: req.body.bloodGroup || null,
+//             emergencyContact: req.body.emergencyContact || null,
+//             isActive: true
+//         });
 
-        req.flash('success', 'Driver added successfully');
-        return res.redirect('/driver/addform');
+//         req.flash('success', 'Driver added successfully');
+//         return res.redirect('/driver/addform');
 
-    } catch (error) {
-        console.error('Error adding driver:', error);
-        req.flash('error', 'Something went wrong while adding the driver');
-        return res.redirect('/driver/addform');
-    }
-};
+//     } catch (error) {
+//         console.error('Error adding driver:', error);
+//         req.flash('error', 'Something went wrong while adding the driver');
+//         return res.redirect('/driver/addform');
+//     }
+// };
 
-export const getAllDrivers = async (req, res) => {
-    try {
-        const admin = req.session.admin;
-        const drivers = await DriverModel.findAll({
-            order: [['createdAt', 'DESC']]
-        });
+// export const getAllDrivers = async (req, res) => {
+//     try {
+//         const admin = req.session.admin;
+//         const drivers = await DriverModel.findAll({
+//             order: [['createdAt', 'DESC']]
+//         });
 
-        return res.render('AdminView/driverlist', {
-            admin,
-            drivers,
-            success: req.flash('success'),
-            error: req.flash('error')
-        });
-    } catch (error) {
-        console.error('Error fetching drivers:', error);
-        req.flash('error', 'Unable to fetch driver list');
-        return res.redirect('/dashboard');
-    }
-};
+//         return res.render('AdminView/driverlist', {
+//             admin,
+//             drivers,
+//             success: req.flash('success'),
+//             error: req.flash('error')
+//         });
+//     } catch (error) {
+//         console.error('Error fetching drivers:', error);
+//         req.flash('error', 'Unable to fetch driver list');
+//         return res.redirect('/dashboard');
+//     }
+// };
 
 // Show edit form for driver
-export const editDriverForm = async (req, res) => {
-    try {
-        const admin = req.session.admin;
-        const driverId = req.params.id;
-        const driver = await DriverModel.findByPk(driverId);
-        if (!driver) {
-            req.flash("error", "Driver not found");
-            return res.redirect("/driver/list");
-        }
-        res.render("AdminView/driverEdit", { admin, driver });
-    } catch (error) {
-        console.error("Error loading driver edit form:", error);
-        req.flash("error", "Failed to load driver edit form");
-        res.redirect("/driver/list");
-    }
-};
+// export const editDriverForm = async (req, res) => {
+//     try {
+//         const admin = req.session.admin;
+//         const driverId = req.params.id;
+//         const driver = await DriverModel.findByPk(driverId);
+//         if (!driver) {
+//             req.flash("error", "Driver not found");
+//             return res.redirect("/driver/list");
+//         }
+//         res.render("AdminView/driverEdit", { admin, driver });
+//     } catch (error) {
+//         console.error("Error loading driver edit form:", error);
+//         req.flash("error", "Failed to load driver edit form");
+//         res.redirect("/driver/list");
+//     }
+// };
 
-// Update driver
-export const updateDriver = async (req, res) => {
-    try {
-        const driverId = req.params.id;
-        const {
-            name,
-            licenseNumber,
-            licenseExpiry,
-            phone,
-            email,
-            address,
-            city,
-            state,
-            country,
-            pincode,
-            experienceYears,
-            isAvailable,
-            aadharNumber,
-            panNumber,
-            bloodGroup,
-            emergencyContact
-        } = req.body;
+// // Update driver
+// export const updateDriver = async (req, res) => {
+//     try {
+//         const driverId = req.params.id;
+//         const {
+//             name,
+//             licenseNumber,
+//             licenseExpiry,
+//             phone,
+//             email,
+//             address,
+//             city,
+//             state,
+//             country,
+//             pincode,
+//             experienceYears,
+//             isAvailable,
+//             aadharNumber,
+//             panNumber,
+//             bloodGroup,
+//             emergencyContact
+//         } = req.body;
 
-        const updateData = {
-            name,
-            licenseNumber,
-            licenseExpiry,
-            phone,
-            email,
-            address,
-            city,
-            state,
-            country,
-            pincode,
-            experienceYears: experienceYears || 0,
-            isAvailable: isAvailable !== undefined ? isAvailable : true,
-            aadharNumber,
-            panNumber,
-            bloodGroup,
-            emergencyContact
-        };
-        if (req.file) {
-            updateData.profilePhoto = req.file.filename;
-        }
+//         const updateData = {
+//             name,
+//             licenseNumber,
+//             licenseExpiry,
+//             phone,
+//             email,
+//             address,
+//             city,
+//             state,
+//             country,
+//             pincode,
+//             experienceYears: experienceYears || 0,
+//             isAvailable: isAvailable !== undefined ? isAvailable : true,
+//             aadharNumber,
+//             panNumber,
+//             bloodGroup,
+//             emergencyContact
+//         };
+//         if (req.file) {
+//             updateData.profilePhoto = req.file.filename;
+//         }
 
-        const [updated] = await DriverModel.update(updateData, { where: { driverId } });
+//         const [updated] = await DriverModel.update(updateData, { where: { driverId } });
 
-        if (updated) {
-            req.flash("success", "Driver updated successfully");
-        } else {
-            req.flash("error", "Driver not found or no changes made");
-        }
-        res.redirect("/driver/list");
-    } catch (error) {
-        console.error("Error updating driver:", error);
-        req.flash("error", "Failed to update driver");
-        res.redirect("/driver/list");
-    }
-};
+//         if (updated) {
+//             req.flash("success", "Driver updated successfully");
+//         } else {
+//             req.flash("error", "Driver not found or no changes made");
+//         }
+//         res.redirect("/driver/list");
+//     } catch (error) {
+//         console.error("Error updating driver:", error);
+//         req.flash("error", "Failed to update driver");
+//         res.redirect("/driver/list");
+//     }
+// };
 
-export const deleteDriver = async (req, res) => {
-    try {
-        const driverId = req.params.id;
+// export const deleteDriver = async (req, res) => {
+//     try {
+//         const driverId = req.params.id;
 
-        const deleted = await DriverModel.destroy({
-            where: { driverId } // <-- Use the correct column name for your Driver model
-        });
+//         const deleted = await DriverModel.destroy({
+//             where: { driverId } // <-- Use the correct column name for your Driver model
+//         });
 
-        if (deleted) {
-            req.flash("success", "Driver deleted successfully");
-        } else {
-            req.flash("error", "Driver not found");
-        }
-    } catch (err) {
-        console.error("Delete driver error:", err);
-        req.flash("error", "Error deleting driver");
-    }
+//         if (deleted) {
+//             req.flash("success", "Driver deleted successfully");
+//         } else {
+//             req.flash("error", "Driver not found");
+//         }
+//     } catch (err) {
+//         console.error("Delete driver error:", err);
+//         req.flash("error", "Error deleting driver");
+//     }
 
-    res.redirect("/driver/list");
-};
+//     res.redirect("/driver/list");
+// };
 
-async function assignToCab(cabId, driverId, guideId, assignmentType) {
-    const cab = await CabModel.findByPk(cabId);
-    if (!cab) throw new Error('Cab not found');
+// async function assignToCab(cabId, driverId, guideId, assignmentType) {
+//     const cab = await CabModel.findByPk(cabId);
+//     if (!cab) throw new Error('Cab not found');
 
-    if (assignmentType === 'driver' && !driverId) {
-        throw new Error('Driver ID required');
-    }
+//     if (assignmentType === 'driver' && !driverId) {
+//         throw new Error('Driver ID required');
+//     }
 
-    if (assignmentType === 'guide-as-driver') {
-        const guide = await GuideModel.findByPk(guideId);
-        if (!guide || !guide.canDrive) {
-            throw new Error('This guide cannot drive');
-        }
-    }
+//     if (assignmentType === 'guide-as-driver') {
+//         const guide = await GuideModel.findByPk(guideId);
+//         if (!guide || !guide.canDrive) {
+//             throw new Error('This guide cannot drive');
+//         }
+//     }
 
-    if (assignmentType === 'both') {
-        if (!driverId || !guideId) throw new Error('Both Driver and Guide are required');
-    }
+//     if (assignmentType === 'both') {
+//         if (!driverId || !guideId) throw new Error('Both Driver and Guide are required');
+//     }
 
-    return await CabAssignmentModel.create({
-        cabId,
-        driverId: driverId || null,
-        guideId: guideId || null,
-        assignmentType
-    });
-};
+//     return await CabAssignmentModel.create({
+//         cabId,
+//         driverId: driverId || null,
+//         guideId: guideId || null,
+//         assignmentType
+//     });
+// };
 
-export const cabAssignment = async (req, res) => {
-    const admin = req.session.admin;
-    const cabs = await CabModel.findAll();
-    const drivers = await DriverModel.findAll();
-    const guides = await GuideModel.findAll();
+// export const cabAssignment = async (req, res) => {
+//     const admin = req.session.admin;
+//     const cabs = await CabModel.findAll();
+//     const drivers = await DriverModel.findAll();
+//     const guides = await GuideModel.findAll();
 
-    res.render('AdminView/assigncab', {
-        admin,
-        cabs,
-        drivers,
-        guides,
-        success: req.flash('success'),
-        error: req.flash('error')
-    });
-};
+//     res.render('AdminView/assigncab', {
+//         admin,
+//         cabs,
+//         drivers,
+//         guides,
+//         success: req.flash('success'),
+//         error: req.flash('error')
+//     });
+// };
 
-export const updateCabAssignTo = async (req, res) => {
-    try {
-        const { cabId, driverId, guideId, assignmentType } = req.body;
+// export const updateCabAssignTo = async (req, res) => {
+//     try {
+//         const { cabId, driverId, guideId, assignmentType } = req.body;
 
-        console.log("Form Data:", req.body);
+//         console.log("Form Data:", req.body);
 
-        if (!cabId || !assignmentType) {
-            req.flash("error", "Cab ID and assignment type are required");
-            return res.redirect("/cab/assign/form");
-        }
+//         if (!cabId || !assignmentType) {
+//             req.flash("error", "Cab ID and assignment type are required");
+//             return res.redirect("/cab/assign/form");
+//         }
 
-        await assignToCab(cabId, driverId, guideId, assignmentType);
+//         await assignToCab(cabId, driverId, guideId, assignmentType);
 
-        await CabModel.update(
-            { hasDedicatedDriver: assignmentType !== 'guide-as-driver' },
-            { where: { cabId } }
-        );
+//         await CabModel.update(
+//             { hasDedicatedDriver: assignmentType !== 'guide-as-driver' },
+//             { where: { cabId } }
+//         );
 
-        req.flash("success", "Cab assignment successful");
-        return res.redirect("/cab/assign/form");
+//         req.flash("success", "Cab assignment successful");
+//         return res.redirect("/cab/assign/form");
 
-    } catch (err) {
-        console.error("Assignment error:", err);
-        req.flash("error", err.message);
-        res.redirect("/cab/assign/form");
-    }
-};
+//     } catch (err) {
+//         console.error("Assignment error:", err);
+//         req.flash("error", err.message);
+//         res.redirect("/cab/assign/form");
+//     }
+// };
 
-export const getAllAssignCab = async (req, res) => {
-    try {
-        const admin = req.session.admin;
+// export const getAllAssignCab = async (req, res) => {
+//     try {
+//         const admin = req.session.admin;
 
-        const assignments = await CabAssignment.findAll({
-            include: [
-                {
-                    model: Guide,
-                    as: 'assignedGuide',
-                    attributes: ['guideId', 'guidename', 'email', 'phonenumber']
-                },
-                {
-                    model: Driver,
-                    as: 'assignedDriver',
-                    attributes: ['driverId', 'name', 'email', 'phone']
-                }
-            ],
-            order: [['createdAt', 'DESC']]
-        });
+//         const assignments = await CabAssignment.findAll({
+//             include: [
+//                 {
+//                     model: Guide,
+//                     as: 'assignedGuide',
+//                     attributes: ['guideId', 'guidename', 'email', 'phonenumber']
+//                 },
+//                 {
+//                     model: Driver,
+//                     as: 'assignedDriver',
+//                     attributes: ['driverId', 'name', 'email', 'phone']
+//                 }
+//             ],
+//             order: [['createdAt', 'DESC']]
+//         });
 
-        console.log('Assignments with Guide & Driver:', JSON.stringify(assignments, null, 2));
+//         console.log('Assignments with Guide & Driver:', JSON.stringify(assignments, null, 2));
 
-        res.render('AdminView/cabassignmentlist', {
-            admin,
-            assignments
-        });
+//         res.render('AdminView/cabassignmentlist', {
+//             admin,
+//             assignments
+//         });
 
-    } catch (error) {
-        console.error('Error fetching cab assignments:', error);
-        req.flash('error', 'Unable to fetch cab assignment list');
-        return res.redirect('/dashboard');
-    }
-};
+//     } catch (error) {
+//         console.error('Error fetching cab assignments:', error);
+//         req.flash('error', 'Unable to fetch cab assignment list');
+//         return res.redirect('/dashboard');
+//     }
+// };
 
-export const editCabForm = async (req, res) => {
-    try {
-        const admin = req.session.admin;
-        const cabId = req.params.id;
-        const cab = await CabModel.findByPk(cabId);
-        if (!cab) {
-            req.flash("error", "Cab not found");
-            return res.redirect("/cab/list");
-        }
-        res.render("AdminView/cabEdit", { admin, cab });
-    } catch (error) {
-        console.error("Error loading cab edit form:", error);
-        req.flash("error", "Failed to load cab edit form");
-        res.redirect("/cab/list");
-    }
-};
+// export const editCabForm = async (req, res) => {
+//     try {
+//         const admin = req.session.admin;
+//         const cabId = req.params.id;
+//         const cab = await CabModel.findByPk(cabId);
+//         if (!cab) {
+//             req.flash("error", "Cab not found");
+//             return res.redirect("/cab/list");
+//         }
+//         res.render("AdminView/cabEdit", { admin, cab });
+//     } catch (error) {
+//         console.error("Error loading cab edit form:", error);
+//         req.flash("error", "Failed to load cab edit form");
+//         res.redirect("/cab/list");
+//     }
+// };
 
-export const updateCab = async (req, res) => {
-    try {
-        const cabId = req.params.id;
-        const {
-            cabtype,
-            cabseats,
-            cabnumber,
-            price_per_km,
-            price_per_day
-        } = req.body;
+// export const updateCab = async (req, res) => {
+//     try {
+//         const cabId = req.params.id;
+//         const {
+//             cabtype,
+//             cabseats,
+//             cabnumber,
+//             price_per_km,
+//             price_per_day
+//         } = req.body;
 
-        // Optionally handle image update
-        const updateData = {
-            cabtype,
-            cabseats: parseInt(cabseats),
-            cabnumber: cabnumber.toUpperCase().replace(/\s/g, ''),
-            price_per_km: parseFloat(price_per_km),
-            price_per_day: parseFloat(price_per_day)
-        };
-        if (req.file) {
-            updateData.imagePath = req.file.filename;
-        }
-        const [updated] = await CabModel.update(updateData, { where: { cabId } });
+//         // Optionally handle image update
+//         const updateData = {
+//             cabtype,
+//             cabseats: parseInt(cabseats),
+//             cabnumber: cabnumber.toUpperCase().replace(/\s/g, ''),
+//             price_per_km: parseFloat(price_per_km),
+//             price_per_day: parseFloat(price_per_day)
+//         };
+//         if (req.file) {
+//             updateData.imagePath = req.file.filename;
+//         }
+//         const [updated] = await CabModel.update(updateData, { where: { cabId } });
 
-        if (updated) {
-            req.flash("success", "Cab updated successfully");
-        } else {
-            req.flash("error", "Cab not found or no changes made");
-        }
-        res.redirect("/cab/list");
-    } catch (error) {
-        console.error("Error updating cab:", error);
-        req.flash("error", "Failed to update cab");
-        res.redirect("/cab/list");
-    }
-};
+//         if (updated) {
+//             req.flash("success", "Cab updated successfully");
+//         } else {
+//             req.flash("error", "Cab not found or no changes made");
+//         }
+//         res.redirect("/cab/list");
+//     } catch (error) {
+//         console.error("Error updating cab:", error);
+//         req.flash("error", "Failed to update cab");
+//         res.redirect("/cab/list");
+//     }
+// };
 
-export const deleteCab = async (req, res) => {
-    try {
-        const cabId = req.params.id;
+// export const deleteCab = async (req, res) => {
+//     try {
+//         const cabId = req.params.id;
 
-        const deleted = await CabModel.destroy({
-            where: { cabId }
-        });
+//         const deleted = await CabModel.destroy({
+//             where: { cabId }
+//         });
 
-        if (deleted) {
-            req.flash("success", "Cab deleted successfully");
-        } else {
-            req.flash("error", "Cab not found");
-        }
-    } catch (err) {
-        console.error("Delete cab error:", err);
-        req.flash("error", "Error deleting cab");
-    }
+//         if (deleted) {
+//             req.flash("success", "Cab deleted successfully");
+//         } else {
+//             req.flash("error", "Cab not found");
+//         }
+//     } catch (err) {
+//         console.error("Delete cab error:", err);
+//         req.flash("error", "Error deleting cab");
+//     }
 
-    res.redirect("/cab/list");
-};
+//     res.redirect("/cab/list");
+// };
 
 export const addbannerform = async (req, res) => {
     try {
@@ -2202,17 +2090,31 @@ export const renderRejectedCareerGuides = async (req, res) => {
     }
 };
 
+
 export const approveCareerGuide = async (req, res) => {
     try {
         const admin = req.session.admin;
-        if (!admin) return res.redirect('/admin/login');
+        if (!admin) return res.redirect("/admin/login");
 
         const { id } = req.params;
+        const { chargesPerDay } = req.body;
+        console.log("chargesPerDay:", chargesPerDay);
 
+        // ✅ Validate payment amount
+        if (!chargesPerDay || isNaN(chargesPerDay) || chargesPerDay <= 0) {
+            req.flash("error", "Please enter a valid payment per day amount before approval.");
+            return res.redirect("/careerguides/pending");
+        }
 
+        // ✅ Fetch guide from pending list
         const approvedGuide = await Carrerguide.findByPk(id);
+        if (!approvedGuide) {
+            req.flash("error", "Guide not found.");
+            return res.redirect("/careerguides/pending");
+        }
 
-        const { fullName,
+        const {
+            fullName,
             gender,
             emailAddress,
             phoneNumber,
@@ -2243,17 +2145,11 @@ export const approveCareerGuide = async (req, res) => {
             problemSolvingRating,
         } = approvedGuide;
 
-
-
-        //deleteign user dataF
-
-
-
-        const password = Math.random().toString(36).slice(-8); // Generate a random password
-        // ✅ Hash the password
+        // ✅ Generate password & hash
+        const password = Math.random().toString(36).slice(-8);
         const encryptedPassword = await bcrypt.hash(password, 10);
 
-        // Save guide to database
+        // ✅ Save approved guide with payment info
         const newGuide = await GuideModel.create({
             fullName,
             gender,
@@ -2284,48 +2180,54 @@ export const approveCareerGuide = async (req, res) => {
             navigationRating,
             communicationRating,
             problemSolvingRating,
-            password: encryptedPassword
+            chargesPerDay,
+            password: encryptedPassword,
+            status: "Approved",
         });
 
-        await Carrerguide.destroy({
-            where: { guideId: id }
-        });
+        // ✅ Remove from pending table
+        await Carrerguide.destroy({ where: { guideId: id } });
 
-
-
-        // Send login credentials via email
+        // ✅ Send login credentials
         const transporter = nodemailer.createTransport({
-            service: 'gmail',
+            service: "gmail",
             auth: {
                 user: process.env.EMAIL_USER,
-                pass: process.env.EMAIL_PASS
-            }
+                pass: process.env.EMAIL_PASS,
+            },
         });
 
         const mailOptions = {
             from: `"SafariX Support" <${process.env.EMAIL_USER}>`,
             to: emailAddress,
-            subject: "Your Guide Registration is Successful",
-            text: `Hello ${fullName},\n\nYour guide account has been created successfully.\n\nLogin Details:\nEmail: ${emailAddress}\nPassword: ${password}\n\nPlease keep this information safe.\n\nBest Regards,\nSafariX Team`
+            subject: "Your Guide Registration is Approved 🎉",
+            text: `Hello ${fullName},
+
+Your guide account has been successfully approved!
+
+💼 Login Details:
+Email: ${emailAddress}
+Password: ${password}
+Daily Payment: ₹${chargesPerDay}
+
+Please keep this information safe and update your password after first login.
+
+Best Regards,
+SafariX Team`,
         };
 
         await transporter.sendMail(mailOptions);
 
-        //  Redirect back to pending list
-        res.redirect('/careerguides/pending');
+        // ✅ Redirect with success message
+        req.flash("success", "Guide approved successfully and login details sent.");
+        res.redirect("/careerguides/pending");
     } catch (error) {
-        console.error('Error approving guide:', error);
-        req.flash('error', 'Server error while approving guide.');
-        res.redirect('/careerguides/pending');
+        console.error("Error approving guide:", error);
+        req.flash("error", "Server error while approving guide.");
+        res.redirect("/careerguides/pending");
     }
 };
 
-function generateCouponCode() {
-    const prefix = "SX";
-    const year = new Date().getFullYear();
-    const randomNum = Math.floor(1000 + Math.random() * 9000); // 4-digit random number
-    return `${prefix}${year}${randomNum}`;
-}
 
 export const createCoupon = async (req, res) => {
     try {
@@ -2513,46 +2415,46 @@ export const deleteVlogCategory = async (req, res) => {
 
 // Payment Management
 export const getAllPayments = async (req, res) => {
-  try {
-    const paymentList = await payments.findAll({
-      order: [["createdAt", "DESC"]],
-    });
+    try {
+        const paymentList = await payments.findAll({
+            order: [["createdAt", "DESC"]],
+        });
 
-    res.render("AdminView/Frontend/payment_Table", {
-      admin: req.session.admin,
-      payments: paymentList.map(p => p.toJSON()), // convert Sequelize objects to plain
-    });
-  } catch (error) {
-    console.error("Error fetching payments:", error);
-    res.status(500).send("Internal Server Error");
-  }
+        res.render("AdminView/Frontend/payment_Table", {
+            admin: req.session.admin,
+            payments: paymentList.map(p => p.toJSON()), // convert Sequelize objects to plain
+        });
+    } catch (error) {
+        console.error("Error fetching payments:", error);
+        res.status(500).send("Internal Server Error");
+    }
 };
 
 // Booking Management
 export const getAllBookings = async (req, res) => {
-  try {
-    const allBookings = await bookings.findAll({
-      order: [["createdAt", "DESC"]],
-    });
+    try {
+        const allBookings = await bookings.findAll({
+            order: [["createdAt", "DESC"]],
+        });
 
-    // Format dates using moment
-    const formattedBookings = allBookings.map((b) => ({
-      ...b.toJSON(),
-      startDateFormatted: moment(b.startDate).format("YYYY-MM-DD HH:mm"),
-      endDateFormatted: b.endDate
-        ? moment(b.endDate).format("YYYY-MM-DD HH:mm")
-        : "—",
-      createdAtFormatted: moment(b.createdAt).format("YYYY-MM-DD HH:mm"),
-    }));
+        // Format dates using moment
+        const formattedBookings = allBookings.map((b) => ({
+            ...b.toJSON(),
+            startDateFormatted: moment(b.startDate).format("YYYY-MM-DD HH:mm"),
+            endDateFormatted: b.endDate
+                ? moment(b.endDate).format("YYYY-MM-DD HH:mm")
+                : "—",
+            createdAtFormatted: moment(b.createdAt).format("YYYY-MM-DD HH:mm"),
+        }));
 
-    res.render("AdminView/Frontend/booking_table", {
-      layout: false,
-      bookings: formattedBookings,
-    });
-  } catch (err) {
-    console.error("Error fetching bookings:", err);
-    res.status(500).send("Server Error");
-  }
+        res.render("AdminView/Frontend/booking_table", {
+            layout: false,
+            bookings: formattedBookings,
+        });
+    } catch (err) {
+        console.error("Error fetching bookings:", err);
+        res.status(500).send("Server Error");
+    }
 };
 
 

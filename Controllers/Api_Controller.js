@@ -11,6 +11,7 @@ import { Op, Sequelize, fn, col } from "sequelize";
 import dotenv from "dotenv";
 import bookings from "../Models/ApiModel/BookingModel.js";
 import payments from "../Models/ApiModel/PaymentModel.js";
+import GuideBooking from "../Models/AdminModel/GuideBookingModel.js";
 import HotelCityModel from "../Models/ApiModel/HotelCityModel.js";
 dotenv.config();
 
@@ -462,46 +463,155 @@ export const contactUs = async (req, res) => {
   }
 };
 
-export const getAllGuides = async (req, res) => {
-  try {
-    const today = new Date().toISOString().split("T")[0]; // yyyy-mm-dd
+// export const getAllGuides = async (req, res) => {
+//   try {
+//     const today = new Date().toISOString().split("T")[0]; // yyyy-mm-dd
 
-    // Get guide IDs that are unavailable today
-    const unavailableRecords = await GuideUnavailability.findAll({
-      where: {
-        startDate: { [Op.lte]: today },
-        endDate: { [Op.gte]: today },
-      },
-      attributes: ["guideId"],
-    });
+//     // Get guide IDs that are unavailable today
+//     const unavailableRecords = await GuideUnavailability.findAll({
+//       where: {
+//         startDate: { [Op.lte]: today },
+//         endDate: { [Op.gte]: today },
+//       },
+//       attributes: ["guideId"],
+//     });
 
-    const unavailableGuideIds = unavailableRecords.map(
-      (record) => record.guideId
-    );
+//     const unavailableGuideIds = unavailableRecords.map(
+//       (record) => record.guideId
+//     );
 
-    // Get all guides, excluding the unavailable ones
-    const guides = await GuideModel.findAll({
-      where: {
-        guideId: { [Op.notIn]: unavailableGuideIds },
-      },
-      order: [["createdAt", "DESC"]],
-    });
+//     // Get all guides, excluding the unavailable ones
+//     const guides = await GuideModel.findAll({
+//       where: {
+//         guideId: { [Op.notIn]: unavailableGuideIds },
+//       },
+//       order: [["createdAt", "DESC"]],
+//     });
 
-    return res.status(200).json({
-      success: true,
-      message: "Guides fetched successfully",
-      total: guides.length,
-      data: guides,
-    });
-  } catch (error) {
-    console.error("Error fetching guides:", error);
-    return res.status(500).json({
-      success: false,
-      message: "Failed to fetch guide list",
-      error: error.message,
-    });
-  }
-};
+//     return res.status(200).json({
+//       success: true,
+//       message: "Guides fetched successfully",
+//       total: guides.length,
+//       data: guides,
+//     });
+//   } catch (error) {
+//     console.error("Error fetching guides:", error);
+//     return res.status(500).json({
+//       success: false,
+//       message: "Failed to fetch guide list",
+//       error: error.message,
+//     });
+//   }
+// };
+
+
+
+// export const getAllGuides = async (req, res) => {
+//   try {
+//     const { city, startDate, endDate } = req.query;
+
+//     const filtersExist = city || (startDate && endDate);
+
+//     // 1️⃣ NO FILTER → Return all guides (original logic)
+//     if (!filtersExist) {
+//       const today = new Date().toISOString().split("T")[0];
+
+//       const unavailableRecords = await GuideUnavailability.findAll({
+//         where: {
+//           startDate: { [Op.lte]: today },
+//           endDate: { [Op.gte]: today },
+//         },
+//         attributes: ["guideId"],
+//       });
+
+//       const unavailableGuideIds = unavailableRecords.map((r) => r.guideId);
+
+//       const guides = await GuideModel.findAll({
+//         where: {
+//           guideId: { [Op.notIn]: unavailableGuideIds },
+//         },
+//         order: [["createdAt", "DESC"]],
+//       });
+
+//       return res.status(200).json({
+//         success: true,
+//         message: "Guides fetched successfully",
+//         total: guides.length,
+//         data: guides,
+//       });
+//     }
+
+//     // 2️⃣ FILTER MODE (city + dateRange)
+//     console.log("Filters received:", req.query);
+
+//     // Step A: Filter guides by preferredLocation (UPDATED)
+//     let whereGuide = {};
+//     if (city) {
+//       whereGuide.preferredLocation = city;  // 🔥 Correct field
+//     }
+
+//     // Get all guides matching the city (preferredLocation)
+//     const matchedGuides = await GuideModel.findAll({
+//       where: whereGuide,
+//       attributes: ["guideId", "name", "preferredLocation"],
+//     });
+
+//     const guideIds = matchedGuides.map((g) => g.guideId);
+
+//     if (guideIds.length === 0) {
+//       return res.status(200).json({
+//         success: true,
+//         message: "No guides found for this location",
+//         total: 0,
+//         data: [],
+//       });
+//     }
+
+//     // Step B: Find booked guides matching the date range (GuideBooking table)
+//     let bookedGuideRecords = [];
+
+//     if (startDate && endDate) {
+//       bookedGuideRecords = await GuideBooking.findAll({
+//         where: {
+//           guideId: { [Op.in]: guideIds },
+//           bookingStartDate: { [Op.lte]: endDate },
+//           bookingEndDate: { [Op.gte]: startDate },
+//           bookingStatus: "confirmed",
+//         },
+//         attributes: ["guideId"],
+//       });
+//     }
+
+//     const bookedGuideIds = bookedGuideRecords.map((b) => b.guideId);
+
+//     // Step C: Return only AVAILABLE guides
+//     const availableGuides = await GuideModel.findAll({
+//       where: {
+//         guideId: {
+//           [Op.in]: guideIds,
+//           [Op.notIn]: bookedGuideIds,
+//         },
+//       },
+//       order: [["createdAt", "DESC"]],
+//     });
+
+//     return res.status(200).json({
+//       success: true,
+//       message: "Filtered guides fetched successfully",
+//       total: availableGuides.length,
+//       data: availableGuides,
+//     });
+
+//   } catch (error) {
+//     console.error("Error fetching filtered guides:", error);
+//     return res.status(500).json({
+//       success: false,
+//       message: "Failed to fetch guide list",
+//       error: error.message,
+//     });
+//   }
+// };
+
 
 
 export const getAllCabs = async (req, res) => {
@@ -524,6 +634,171 @@ export const getAllCabs = async (req, res) => {
     });
   }
 };
+
+
+
+export const getAllGuides = async (req, res) => {
+  try {
+    const { city, startDate, endDate } = req.query;
+
+    console.log("📌 Received filters:", { city, startDate, endDate });
+
+    const noFilters = !city && !startDate && !endDate;
+
+    // ============================================================
+    // 1️⃣ CASE: NO FILTERS → Return ALL available guides for TODAY
+    // ============================================================
+    if (noFilters) {
+      const today = new Date().toISOString().split("T")[0];
+      
+
+      // Guides unavailable today
+      const unavailable = await GuideUnavailability.findAll({
+        where: {
+          startDate: { [Op.lte]: today },
+          endDate: { [Op.gte]: today }
+        },
+        attributes: ["guideId"]
+      });
+
+      const unavailableIds = unavailable.map(u => u.guideId);
+   
+
+      // Guides booked today
+      const booked = await GuideBooking.findAll({
+        where: {
+          BookingStartDate: { [Op.lte]: today },
+          BookingEndDate: { [Op.gte]: today },
+          BookingStatus: "booked"
+        },
+        attributes: ["guideId"]
+      });
+
+      const bookedIds = booked.map(b => b.guideId);
+      console.log("🚫 Booked Today:", bookedIds);
+
+      const blockedIds = [...new Set([...unavailableIds, ...bookedIds])];
+      console.log("🚫 Blocked Today:", blockedIds);
+
+      // Fetch available guides
+      const guides = await GuideModel.findAll({
+        where: {
+          guideId: { [Op.notIn]: blockedIds }
+        },
+        order: [["createdAt", "DESC"]]
+      });
+
+      return res.status(200).json({
+        success: true,
+        message: "All available guides (no filters)",
+        total: guides.length,
+        data: guides
+      });
+    }
+
+    // ============================================================
+    // 2️⃣ FILTER MODE
+    // ============================================================
+    console.log("🔎 Filter Mode Triggered");
+
+    if (!city || !startDate || !endDate) {
+      return res.status(400).json({
+        success: false,
+        message: "city, startDate and endDate are required when filter mode"
+      });
+    }
+
+    // A) Find guides by preferred city
+    const cityGuides = await GuideModel.findAll({
+      where: Sequelize.literal(
+        `JSON_CONTAINS(preferredLocations, '["${city}"]')`
+      ),
+      attributes: ["guideId", "fullName", "preferredLocations"]
+    });
+
+    const cityGuideIds = cityGuides.map(g => g.guideId);
+    console.log("🏙 Guides matching city:", cityGuideIds);
+
+    if (cityGuideIds.length === 0) {
+      return res.status(200).json({
+        success: true,
+        message: "No guides found for this city",
+        total: 0,
+        data: []
+      });
+    }
+
+    // B) Block booked guides
+    console.log("➡ Checking bookings:", startDate, "to", endDate);
+
+    const bookedRecords = await GuideBooking.findAll({
+      where: {
+        guideId: { [Op.in]: cityGuideIds },
+        BookingStartDate: { [Op.lte]: endDate },
+        BookingEndDate: { [Op.gte]: startDate },
+        BookingStatus: "booked"
+      },
+      attributes: ["guideId"]
+    });
+
+    const bookedIds = bookedRecords.map(b => b.guideId);
+    console.log("🚫 Booked:", bookedIds);
+
+    // C) Block unavailable guides
+    const unavailableRecords = await GuideUnavailability.findAll({
+      where: {
+        guideId: { [Op.in]: cityGuideIds },
+        startDate: { [Op.lte]: endDate },
+        endDate: { [Op.gte]: startDate }
+      },
+      attributes: ["guideId"]
+    });
+
+    const unavailableIds = unavailableRecords.map(u => u.guideId);
+    console.log("🚫 Unavailable:", unavailableIds);
+
+    // D) Combine blocked IDs
+    const blockedIds = [...new Set([...bookedIds, ...unavailableIds])];
+    console.log("🚫 Combined Blocked:", blockedIds);
+
+    // F) Final available guides
+    const available = await GuideModel.findAll({
+      where: {
+        guideId: {
+          [Op.in]: cityGuideIds,
+          [Op.notIn]: blockedIds
+        }
+      },
+      order: [["createdAt", "DESC"]]
+    });
+
+    console.log("✅ Final Available:", available.length);
+
+    return res.status(200).json({
+      success: true,
+      message: "Filtered guides fetched successfully",
+      total: available.length,
+      blockedCount: blockedIds.length,
+      data: available
+    });
+
+  } catch (error) {
+    console.error("❌ ERROR:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch guides",
+      error: error.message
+    });
+  }
+};
+
+
+
+
+
+
+
 
 export const getTestimonialsList = async (req, res) => {
   try {
@@ -562,9 +837,8 @@ export const chatbot = async (req, res) => {
       return res.status(400).json({ error: "Required fields missing" });
     }
 
-    const prompt = `I want to travel from ${fromDestination} to ${toDestination}. We are ${noOfAdults} adults and ${
-      noOfChildren || 0
-    } children. Cab needed: ${cabNeed}. Purpose of travel: ${purposeType}. Please tell me:
+    const prompt = `I want to travel from ${fromDestination} to ${toDestination}. We are ${noOfAdults} adults and ${noOfChildren || 0
+      } children. Cab needed: ${cabNeed}. Purpose of travel: ${purposeType}. Please tell me:
     
 1. What is the *minimum budget* I should have to complete this journey?
 2. What are the *cheapest and best ways* to travel between these two cities?
@@ -746,46 +1020,7 @@ export const getCountryList = async (req, res) => {
   }
 };
 
-// export const getCityList = async (req, res) => {
-//   try {
-//     // If there's a request body, define it here
-//     const requestBody = {
-//          CountryCode: "IN",
 
-//     };
-
-//     // Make POST request with Basic Auth
-//     const response = await axios.post(
-//       "https://api.tbotechnology.in/TBOHolidays_HotelAPI/CityList",
-//       requestBody, // body
-//       {
-//         auth: {
-//           username: "TBOStaticAPITest",
-//           password: "Tbo@11530818",
-//         },
-//         headers: {
-//           "Content-Type": "application/json",
-//         },
-//       }
-//     );
-
-//     // Success Response
-//     return res.status(200).json({
-//       success: true,
-//       message: "City List fetched successfully",
-//       data: response.data,
-//     });
-
-//   } catch (error) {
-//     console.error("Error in getCityList:", error.response?.data || error.message);
-
-//     return res.status(500).json({
-//       success: false,
-//       message: "Failed to fetch city list",
-//       error: error.response?.data || error.message,
-//     });
-//   }
-// };
 
 export const getCityList = async (req, res) => {
   try {
@@ -1444,6 +1679,110 @@ export const preBookHotel = async (req, res) => {
   }
 };
 
+// export const bookHotel = async (req, res) => {
+//   try {
+//     console.log("Book Hotel req.body:", JSON.stringify(req.body, null, 2));
+
+//     let {
+//       EndUserIp,
+//       BookingCode,
+//       GuestNationality,
+//       IsVoucherBooking,
+//       NetAmount,
+//       HotelRoomsDetails,
+//       HotelPassenger,
+//       IsPackageFare = false,
+//       IsPackageDetailsMandatory = false,
+//       ArrivalTransport = {},
+//     } = req.body;
+
+//     // Validation
+//     if (
+//       !EndUserIp ||
+//       !BookingCode ||
+//       !GuestNationality ||
+//       NetAmount == null ||
+//       !HotelRoomsDetails ||
+//       !HotelPassenger
+//     ) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "Missing mandatory fields in request body",
+//       });
+//     }
+
+//     //  Fix: Ensure NetAmount is number
+//     NetAmount = parseFloat(NetAmount);
+//     if (isNaN(NetAmount)) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "NetAmount must be a valid number",
+//       });
+//     }
+
+//     // Fix: Ensure HotelRoomsDetails numbers are correct
+//     HotelRoomsDetails = HotelRoomsDetails.map((room) => ({
+//       ...room,
+//       RoomIndex: parseInt(room.RoomIndex),
+//       Price: room.Price ? parseFloat(room.Price) : undefined,
+//       Amount: room.Amount ? parseFloat(room.Amount) : undefined,
+//     }));
+
+//     // Fix: Ensure HotelPassenger ages are numbers
+//     HotelPassenger = HotelPassenger.map((pax) => ({
+//       ...pax,
+//       Age: pax.Age ? parseInt(pax.Age) : undefined,
+//     }));
+
+//     //  Build Request Body for TBO Book API
+//     const requestBody = {
+//       EndUserIp,
+//       BookingCode,
+//       GuestNationality,
+//       IsVoucherBooking,
+//       NetAmount,
+//       HotelRoomsDetails,
+//       HotelPassenger,
+//       IsPackageFare,
+//       IsPackageDetailsMandatory,
+//       ArrivalTransport,
+//     };
+
+//     console.log("Sending to TBO Book:", JSON.stringify(requestBody, null, 2));
+
+//     // ✅ Call TBO Book API
+
+//     const response = await axios.post(
+//       "https://HotelBE.tektravels.com/hotelservice.svc/rest/Book",
+//       requestBody,
+//       {
+//         auth: {
+//           username: "SAFARIX",
+//           password: "SAFARIX@123",
+//         },
+//         headers: {
+//           "Content-Type": "application/json",
+//         },
+//       }
+//     );
+
+//     return res.status(200).json({
+//       success: true,
+//       message: "Hotel Booking successful",
+//       data: response.data,
+//     });
+//   } catch (error) {
+//     console.log("Error in bookHotel:", error.response?.data || error.message);
+
+//     return res.status(500).json({
+//       success: false,
+//       message: "Failed to book hotel",
+//       error: error.response?.data || error.message,
+//     });
+//   }
+// };
+
+
 export const bookHotel = async (req, res) => {
   try {
     console.log("Book Hotel req.body:", JSON.stringify(req.body, null, 2));
@@ -1455,20 +1794,29 @@ export const bookHotel = async (req, res) => {
       IsVoucherBooking,
       NetAmount,
       HotelRoomsDetails,
-      HotelPassenger,
       IsPackageFare = false,
       IsPackageDetailsMandatory = false,
       ArrivalTransport = {},
     } = req.body;
 
-    // Validation
+    // ✅ Extract HotelPassenger if nested inside HotelRoomsDetails
+    let HotelPassenger = [];
+    if (Array.isArray(HotelRoomsDetails)) {
+      HotelRoomsDetails.forEach(room => {
+        if (room.HotelPassenger && Array.isArray(room.HotelPassenger)) {
+          HotelPassenger = HotelPassenger.concat(room.HotelPassenger);
+        }
+      });
+    }
+
+    // ✅ Validation
     if (
       !EndUserIp ||
       !BookingCode ||
       !GuestNationality ||
       NetAmount == null ||
-      !HotelRoomsDetails ||
-      !HotelPassenger
+      !HotelRoomsDetails?.length ||
+      !HotelPassenger?.length
     ) {
       return res.status(400).json({
         success: false,
@@ -1476,7 +1824,7 @@ export const bookHotel = async (req, res) => {
       });
     }
 
-    //  Fix: Ensure NetAmount is number
+    // ✅ Ensure numbers are valid
     NetAmount = parseFloat(NetAmount);
     if (isNaN(NetAmount)) {
       return res.status(400).json({
@@ -1485,21 +1833,21 @@ export const bookHotel = async (req, res) => {
       });
     }
 
-    // Fix: Ensure HotelRoomsDetails numbers are correct
-    HotelRoomsDetails = HotelRoomsDetails.map((room) => ({
+    // ✅ Clean up room fields
+    HotelRoomsDetails = HotelRoomsDetails.map(room => ({
       ...room,
-      RoomIndex: parseInt(room.RoomIndex),
+      RoomIndex: parseInt(room.RoomIndex || 1),
       Price: room.Price ? parseFloat(room.Price) : undefined,
       Amount: room.Amount ? parseFloat(room.Amount) : undefined,
     }));
 
-    // Fix: Ensure HotelPassenger ages are numbers
-    HotelPassenger = HotelPassenger.map((pax) => ({
+    // ✅ Clean up passenger fields
+    HotelPassenger = HotelPassenger.map(pax => ({
       ...pax,
       Age: pax.Age ? parseInt(pax.Age) : undefined,
     }));
 
-    //  Build Request Body for TBO Book API
+    // ✅ Final Request Body for TBO API
     const requestBody = {
       EndUserIp,
       BookingCode,
@@ -1515,8 +1863,7 @@ export const bookHotel = async (req, res) => {
 
     console.log("Sending to TBO Book:", JSON.stringify(requestBody, null, 2));
 
-    // ✅ Call TBO Book API
-
+    // ✅ Send request to TBO API
     const response = await axios.post(
       "https://HotelBE.tektravels.com/hotelservice.svc/rest/Book",
       requestBody,
@@ -1538,7 +1885,6 @@ export const bookHotel = async (req, res) => {
     });
   } catch (error) {
     console.log("Error in bookHotel:", error.response?.data || error.message);
-
     return res.status(500).json({
       success: false,
       message: "Failed to book hotel",
@@ -1546,6 +1892,7 @@ export const bookHotel = async (req, res) => {
     });
   }
 };
+
 
 export const getBookingDetail = async (req, res) => {
   try {
@@ -1632,6 +1979,22 @@ export const preBookHotelService = async (BookingCode) => {
 
   const response = await axios.post(
     "https://affiliate.tektravels.com/HotelAPI/PreBook",
+    { BookingCode },
+    {
+      auth: { username: "SAFARIX", password: "SAFARIX@123" },
+      headers: { "Content-Type": "application/json" },
+    }
+  );
+
+  return response.data; // just return the API result
+};
+
+
+export const preBookBusService = async (BookingCode) => {
+  if (!BookingCode) throw new Error("BookingCode is required");
+
+  const response = await axios.post(
+    "https://BusBE.tektravels.com/Busservice.svc/rest/Block",
     { BookingCode },
     {
       auth: { username: "SAFARIX", password: "SAFARIX@123" },
@@ -1755,25 +2118,25 @@ export const callBookHotelAPI = async (payload) => {
       // Clean nested passengers safely
       const cleanedPassengers = Array.isArray(room.HotelPassenger)
         ? room.HotelPassenger.map((pax) => ({
-            Title: pax.Title || "",
-            FirstName: pax.FirstName || "",
-            MiddleName: pax.MiddleName || "",
-            LastName: pax.LastName || "",
-            Email: pax.Email || null,
-            PaxType: Number(pax.PaxType) || 1,
-            LeadPassenger: Boolean(pax.LeadPassenger),
-            Age: Number(pax.Age) || 0,
-            Phoneno: pax.Phoneno || null,
-            PaxId: 0,
-            PassportNo: pax.PassportNo || null,
-            PassportIssueDate: pax.PassportIssueDate || null,
-            PassportExpDate: pax.PassportExpDate || null,
-            GSTCompanyAddress: null,
-            GSTCompanyContactNumber: null,
-            GSTCompanyName: null,
-            GSTNumber: null,
-            GSTCompanyEmail: null,
-          }))
+          Title: pax.Title || "",
+          FirstName: pax.FirstName || "",
+          MiddleName: pax.MiddleName || "",
+          LastName: pax.LastName || "",
+          Email: pax.Email || null,
+          PaxType: Number(pax.PaxType) || 1,
+          LeadPassenger: Boolean(pax.LeadPassenger),
+          Age: Number(pax.Age) || 0,
+          Phoneno: pax.Phoneno || null,
+          PaxId: 0,
+          PassportNo: pax.PassportNo || null,
+          PassportIssueDate: pax.PassportIssueDate || null,
+          PassportExpDate: pax.PassportExpDate || null,
+          GSTCompanyAddress: null,
+          GSTCompanyContactNumber: null,
+          GSTCompanyName: null,
+          GSTNumber: null,
+          GSTCompanyEmail: null,
+        }))
         : [];
 
       return {
@@ -2420,3 +2783,7 @@ export const getHotelCityByCategory = async (req, res) => {
     });
   }
 };
+
+
+
+

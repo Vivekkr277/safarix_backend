@@ -1,6 +1,5 @@
 {{> adminheader admin=admin}}
 {{> adminsidebar}}
-
 <main id="main" class="main">
   <div class="pagetitle">
     <h1>Admin</h1>
@@ -42,79 +41,44 @@
           </div>
         </div>
 
-        <!-- Available Guides -->
-        <!-- <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
-          <div class="card bg-success-subtle shadow-sm p-3 rounded-4 border-0">
-            <div class="card-body text-center">
-              <div class="fs-3 fw-bold text-success-emphasis">{{countUsers.availableGuides}}</div>
-              <p class="mb-2 text-secondary">Available Guides</p>
-              <a href="/get-available-guides" class="btn btn-sm btn-outline-success mt-2">
-                More info <i class="bi bi-link-45deg"></i>
-              </a>
-
+        <!-- ⭐ FIXED DROPDOWN ROW -->
+        <div class="col-12">
+          <div class="row mb-3">
+            <div class="col-md-3">
+              <select id="yearDropdown" class="form-select"></select>
             </div>
-          </div>
-        </div> -->
-
-        <!-- Unavailable Guides -->
-        <!-- <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
-          <div class="card bg-danger-subtle shadow-sm p-3 rounded-4 border-0">
-            <div class="card-body text-center">
-              <div class="fs-3 fw-bold text-danger-emphasis">{{countUsers.unavailableGuides}}</div>
-              <p class="mb-2 text-secondary">Unavailable Guides</p>
-              <a href="/guide/unavailable/list" class="btn btn-sm btn-outline-danger mt-2">
-                More info <i class="bi bi-link-45deg"></i>
-              </a>
+            <div class="col-md-3">
+              <select id="monthDropdown" class="form-select">
+                <option value="">All Months</option>
+              </select>
             </div>
-          </div>
-        </div> -->
-
-        <!-- Available Guides Card -->
-        <!-- <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
-          <div class="card bg-success-subtle shadow-sm p-3 rounded-4 border-0">
-            <div class="card-body text-center">
-              <div class="fs-3 fw-bold text-success-emphasis">{{countUsers.availableGuides}}</div>
-              <p class="mb-2 text-secondary">Available Guides</p>
-              <!-- Correct link -->
-              <!-- <a href="/guides?filter=available" class="btn btn-sm btn-outline-success mt-2">
-                More info <i class="bi bi-link-45deg"></i>
-              </a>
-            </div>
-          </div>
-        </div> --> 
-
-        <!-- Unavailable Guides Card -->
-        <!-- <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
-          <div class="card bg-danger-subtle shadow-sm p-3 rounded-4 border-0">
-            <div class="card-body text-center">
-              <div class="fs-3 fw-bold text-danger-emphasis">{{countUsers.unavailableGuides}}</div>
-              <p class="mb-2 text-secondary">Unavailable Guides</p>
-              <!-- Correct link -->
-              <!-- <a href="/guides?filter=unavailable" class="btn btn-sm btn-outline-danger mt-2">
-                More info <i class="bi bi-link-45deg"></i>
-              </a>
-            </div>
-          </div>
-        </div> --> 
-
-
-        <div class="row mb-3">
-          <div class="col-md-3">
-            <select id="yearDropdown" class="form-select"></select>
-          </div>
-          <div class="col-md-3">
-            <select id="monthDropdown" class="form-select">
-              <option value="">All Months</option>
-            </select>
           </div>
         </div>
 
+        <!-- ⭐⭐⭐ FIXED -- CHARTS INSIDE APP-CONTENT -->
+        <div class="col-12 mt-4">
+          <div class="row">
+            <div class="col-md-6 mb-4">
+              <div class="chart-container" style="position: relative; height: 40vh; width: 100%;">
+                <canvas id="monthlyChart"></canvas>
+              </div>
+            </div>
 
+            <div class="col-md-6 mb-4">
+              <div class="chart-container" style="position: relative; height: 40vh; width: 100%;">
+                <canvas id="yearlyChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- ⭐⭐⭐ END CHARTS -->
 
       </div>
     </div>
   </div>
+
 </main>
+
 
 
 
@@ -134,10 +98,14 @@
 
 <div class="row mt-4">
   <div class="col-md-6">
-    <canvas id="monthlyChart" width="400" height="300"></canvas>
+    <div class="chart-container" style="position: relative; height: 40vh; width: 100%;">
+      <canvas id="monthlyChart"></canvas>
+    </div>
   </div>
   <div class="col-md-6">
-    <canvas id="yearlyChart" width="400" height="300"></canvas>
+    <div class="chart-container" style="position: relative; height: 40vh; width: 100%;">
+      <canvas id="yearlyChart"></canvas>
+    </div>
   </div>
 </div>
 
@@ -175,15 +143,13 @@
       },
       options: {
         responsive: true,
+        maintainAspectRatio: false,
         plugins: {
           legend: { display: true },
           title: { display: true, text: 'Monthly User Registrations' }
         },
         scales: {
-          y: {
-            beginAtZero: true,
-            ticks: { precision: 0 }
-          }
+          y: { beginAtZero: true, ticks: { precision: 0 } }
         }
       }
     });
@@ -203,18 +169,17 @@
       },
       options: {
         responsive: true,
+        maintainAspectRatio: false,
         plugins: {
           legend: { display: true },
           title: { display: true, text: 'Yearly User Registrations' }
         },
         scales: {
-          y: {
-            beginAtZero: true,
-            ticks: { precision: 0 }
-          }
+          y: { beginAtZero: true, ticks: { precision: 0 } }
         }
       }
     });
+
 
   } catch (error) {
     console.error("Chart rendering error:", error);

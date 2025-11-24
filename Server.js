@@ -18,6 +18,8 @@ import DriverRoute from './Routes/DriverRoutes.js';
 import FlightRoutes from './Routes/FlightRoutes.js';
 import PaymentRoutes from "./Routes/PaymentRoutes.js";
 import InsurenceRoute from "./Routes/InsurenceRoute.js";
+import BusRoutes from "./Routes/BusRoutes.js";
+import TransferRoutes from "./Routes/TransferRoutes.js";
 import setupAssociations from './Models/AdminModel/associations.js';
 import moment from 'moment';
 // import couponCleanup from "./Utils/couponCleanup.js";
@@ -143,7 +145,7 @@ const sessionStore = new MySQLStore({
   host: "127.0.0.1",
   port: 3306,
   user: "root",
-  password: "vivek",
+  password: "Zeba@123",
   database: "safariXjourneys",
 });
 
@@ -211,6 +213,8 @@ app.use('/driver', DriverRoute);
 app.use('/flight', FlightRoutes);
 app.use("/api", PaymentRoutes);
 app.use("/insurance", InsurenceRoute);
+app.use('/bus', BusRoutes);
+app.use('/transfer', TransferRoutes);
 // app.use('/weather', weatherRoutes);
 
 //Server Boot

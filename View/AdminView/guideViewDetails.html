@@ -34,6 +34,18 @@
                         <p><strong>Address:</strong> {{guide.address}}, {{guide.city}}, {{guide.state}},
                             {{guide.country}}</p>
                         <p><strong>Professional Summary:</strong> {{guide.professionalSummary}}</p>
+
+                    </div>
+                </div>
+
+                <!-- Charges per day -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h3 class="card-title">Charges</h3>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Charges per day:</strong> {{guide.chargesPerDay}}</p>
+
                     </div>
                 </div>
 
@@ -48,6 +60,8 @@
                         {{/each}}
                     </div>
                 </div>
+
+
 
                 <!-- Certifications -->
                 <div class="card mb-4">
@@ -149,7 +163,7 @@
                         {{#if guide.driverLicense}}
                         <p><strong>Driver License:</strong> {{guide.driverLicense}}</p>
                         {{/if}}
-                        <p><strong>Status:</strong> {{guide.status}}</p>
+                       
                     </div>
                 </div>
 

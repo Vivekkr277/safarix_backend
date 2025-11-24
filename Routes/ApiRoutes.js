@@ -87,7 +87,6 @@ ApiRoute.post("/hotel/cancel", ipMiddleware, cancelHotelBooking);
 ApiRoute.post("/hotel/cancel-status", ipMiddleware, getHotelCancelStatus);
 
 ApiRoute.post("/insertHotelCities", insertHotelCities);
-
 ApiRoute.get("/getHotelCityByCategory", getHotelCityByCategory);
 // ApiRoute.post("/filtered-cities", getFilteredCities);
 // ApiRoute.get("/sync", syncCities); // fetch & save all cities from TBO API
