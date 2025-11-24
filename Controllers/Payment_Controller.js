@@ -16,6 +16,7 @@ import Users from "../Models/ApiModel/UserModel.js";
 // import { bookGuide } from "../services/bookGuide.js";
 // import { bookInsurance } from "../services/bookInsurance.js";
 
+
 import { bookGuide } from "./Guide_Controller.js";
 
 export const createBookingDraft = async (req, res) => {
@@ -104,7 +105,7 @@ export const initiateBookingPayment = async (req, res) => {
         });
       }
     }
-    // \ prebook bus if serviceType is bus
+    //prebook bus if serviceType is bus
     else if (booking.serviceType === "bus") {
        try {
         const prebookData = await preBookBusService(
