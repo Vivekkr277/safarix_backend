@@ -156,7 +156,6 @@ export const rejectCareerGuide = async (req, res) => {
 //       throw new Error("Guide not found");
 //     }
 
-
 //     // Example: create a structured vendorResp-like response
 //     const vendorResp = {
 //       status: "success",
@@ -194,9 +193,6 @@ export const rejectCareerGuide = async (req, res) => {
 //     };
 //   }
 // };
-
-
-
 
 // export const bookGuide = async (booking) => {
 //   try {
@@ -274,7 +270,7 @@ export const bookGuide = async (booking) => {
         guideId: booking.guideId,
         BookingStartDate: booking.startDate,
         BookingEndDate: booking.endDate,
-      }
+      },
     });
 
     if (existingBooking) {
@@ -324,4 +320,3 @@ export const bookGuide = async (booking) => {
     };
   }
 };
-

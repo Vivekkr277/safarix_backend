@@ -26,7 +26,11 @@ import {
     approveCareerGuide, updateUnavailableGuide, listCoupons,
     deleteCoupon, renderCouponForm, createCoupon, addVlogCategory,
     renderVlogCategoryForm, getVlogCategories, editVlogCategoryForm, updateVlogCategory, deleteVlogCategory,
-    addBlogForm, addBlogs, listBlogs, updateBlog, editBlogForm, deleteBlog,viewGuideDetails,getGuides, getAllPayments, getAllBookings
+    addBlogForm, addBlogs,filterGraphData,getAvailableMonths, listBlogs, updateBlog, editBlogForm, deleteBlog,viewGuideDetails,getGuides, getAllPayments, getAllBookings,
+    filterGuideGraphData,
+    getAvailableGuideMonths,
+    filterPaymentGraphData,
+    getAvailablePaymentMonths
 } from "../Controllers/Admin_Controller.js";
 
 import verifyToken from '../Middlewares/verifyToken.js';
@@ -39,7 +43,19 @@ const router = express.Router();
 
 router.post('/adminregister', AdminRegister);
 router.post("/adminlogin", AdminLogin);
+// router.get('/dashboard', isAdminLoggedIn, renderdashbord);
 router.get('/dashboard', isAdminLoggedIn, renderdashbord);
+// user graph routes
+router.get("/dashboard/filter-graph", filterGraphData);
+router.get('/dashboard/available-months', getAvailableMonths);
+
+// Add these guide routes to your routes file
+router.get('/dashboard/filter-guide-graph', filterGuideGraphData);
+router.get('/dashboard/available-guide-months', getAvailableGuideMonths);
+
+// Add these routes to your routes file
+router.get('/dashboard/filter-payment-graph', filterPaymentGraphData);
+router.get('/dashboard/available-payment-months', getAvailablePaymentMonths);
 router.get("/", renderAdminLogin);
 router.get("/admin/profile", isAdminLoggedIn, AdminProfile);
 router.post('/admin/updateprofile', updateAdminProfile);

@@ -1,8 +1,9 @@
 {{> adminheader admin=admin}}
 {{> adminsidebar}}
+
 <main id="main" class="main">
   <div class="pagetitle">
-    <h1>Admin</h1>
+    <h1>Admin Dashboard</h1>
     <nav>
       <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="/dashboard">Home</a></li>
@@ -11,180 +12,615 @@
     </nav>
   </div>
 
-  <div class="app-content">
-    <div class="container-fluid">
-      <div class="row">
+  <div class="container-fluid">
 
-        <!-- Total Users This Year -->
-        <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
-          <div class="card bg-info-subtle shadow-sm p-3 rounded-4 border-0">
-            <div class="card-body text-center">
-              <div class="fs-3 fw-bold text-info-emphasis">{{countUsers.totalUsers}}</div>
-              <p class="mb-2 text-secondary">Total Users (This Year)</p>
-              <a href="/users" class="btn btn-sm btn-outline-info mt-2">
-                More info <i class="bi bi-link-45deg"></i>
-              </a>
-            </div>
+    <!-- TOP CARDS -->
+    <div class="row">
+
+      <!-- Total Users -->
+      <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+        <div class="card bg-info-subtle shadow-sm p-3 rounded-4 border-0">
+          <div class="card-body text-center">
+            <div class="fs-3 fw-bold text-info-emphasis">{{countUsers.totalUsers}}</div>
+            <p class="mb-2 text-secondary">Total Users (This Year)</p>
+            <a href="/users" class="btn btn-sm btn-outline-info mt-2">
+              More info <i class="bi bi-link-45deg"></i>
+            </a>
           </div>
         </div>
+      </div>
 
-        <!-- Total Guides -->
-        <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
-          <div class="card bg-warning-subtle shadow-sm p-3 rounded-4 border-0">
-            <div class="card-body text-center">
-              <div class="fs-3 fw-bold text-warning-emphasis">{{countUsers.totalGuides}}</div>
-              <p class="mb-2 text-secondary">Total Guides (All Time)</p>
-              <a href="/guide/list" class="btn btn-sm btn-outline-warning mt-2">
-                More info <i class="bi bi-link-45deg"></i>
-              </a>
-            </div>
+      <!-- Total Guides -->
+      <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+        <div class="card bg-warning-subtle shadow-sm p-3 rounded-4 border-0">
+          <div class="card-body text-center">
+            <div class="fs-3 fw-bold text-warning-emphasis">{{countUsers.totalGuides}}</div>
+            <p class="mb-2 text-secondary">Total Guides (All Time)</p>
+            <a href="/guide/list" class="btn btn-sm btn-outline-warning mt-2">
+              More info <i class="bi bi-link-45deg"></i>
+            </a>
           </div>
         </div>
+      </div>
 
-        <!-- ⭐ FIXED DROPDOWN ROW -->
-        <div class="col-12">
+      <!-- Total Payment -->
+      <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+        <div class="card bg-success-subtle shadow-sm p-3 rounded-4 border-0">
+          <div class="card-body text-center">
+            <div class="fs-3 fw-bold text-success-emphasis">₹{{totalPayment}}</div>
+            <p class="mb-2 text-secondary">Total Payment (Success)</p>
+            <a href="/payments" class="btn btn-sm btn-outline-success mt-2">
+              More info <i class="bi bi-link-45deg"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Guide Payment -->
+      <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+        <div class="card bg-primary-subtle shadow-sm p-3 rounded-4 border-0">
+          <div class="card-body text-center">
+            <div class="fs-3 fw-bold text-primary-emphasis">₹{{guidePayment}}</div>
+            <p class="mb-2 text-secondary">Guide Payment (Confirmed)</p>
+            <a href="/guide/payments" class="btn btn-sm btn-outline-primary mt-2">
+              More info <i class="bi bi-link-45deg"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- CHARTS ROW 1 -->
+    <div class="row">
+
+      <!-- USER CHART -->
+      <div class="col-md-6">
+        <div class="card shadow-sm p-4 rounded-4 border-0 mb-4">
+          <h5 class="mb-3 fw-bold">User Registration Statistics</h5>
+
+          <!-- FILTERS INSIDE CARD -->
           <div class="row mb-3">
-            <div class="col-md-3">
-              <select id="yearDropdown" class="form-select"></select>
+            <div class="col-6">
+              <label class="fw-semibold">Select Year</label>
+              <select id="yearDropdown" class="form-select">
+                <option value="">All Years</option>
+                {{#each uniqueYears}}
+                <option value="{{this}}" {{#if (eq this ../currentYear)}}selected{{/if}}>{{this}}</option>
+                {{/each}}
+              </select>
             </div>
-            <div class="col-md-3">
+            <div class="col-6">
+              <label class="fw-semibold">Select Month</label>
               <select id="monthDropdown" class="form-select">
                 <option value="">All Months</option>
               </select>
             </div>
           </div>
-        </div>
 
-        <!-- ⭐⭐⭐ FIXED -- CHARTS INSIDE APP-CONTENT -->
-        <div class="col-12 mt-4">
-          <div class="row">
-            <div class="col-md-6 mb-4">
-              <div class="chart-container" style="position: relative; height: 40vh; width: 100%;">
-                <canvas id="monthlyChart"></canvas>
-              </div>
+          <div class="row mb-4">
+            <div class="col-6">
+              <button class="btn btn-primary w-100" onclick="filterGraph()">Filter</button>
             </div>
-
-            <div class="col-md-6 mb-4">
-              <div class="chart-container" style="position: relative; height: 40vh; width: 100%;">
-                <canvas id="yearlyChart"></canvas>
-              </div>
+            <div class="col-6">
+              <button class="btn btn-secondary w-100" onclick="resetFilters()">Reset</button>
             </div>
           </div>
-        </div>
-        <!-- ⭐⭐⭐ END CHARTS -->
 
+          <div style="height: 400px;">
+            <canvas id="userChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- GUIDE CHART -->
+      <div class="col-md-6">
+        <div class="card shadow-sm p-4 rounded-4 border-0 mb-4">
+          <h5 class="mb-3 fw-bold">Guide Registration Statistics</h5>
+
+          <!-- FILTERS FOR GUIDE CHART -->
+          <div class="row mb-3">
+            <div class="col-6">
+              <label class="fw-semibold">Select Year</label>
+              <select id="guideYearDropdown" class="form-select">
+                <option value="">All Years</option>
+                {{#each uniqueGuideYears}}
+                <option value="{{this}}" {{#if (eq this ../currentYear)}}selected{{/if}}>{{this}}</option>
+                {{/each}}
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="fw-semibold">Select Month</label>
+              <select id="guideMonthDropdown" class="form-select">
+                <option value="">All Months</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row mb-4">
+            <div class="col-6">
+              <button class="btn btn-primary w-100" onclick="filterGuideGraph()">Filter</button>
+            </div>
+            <div class="col-6">
+              <button class="btn btn-secondary w-100" onclick="resetGuideFilters()">Reset</button>
+            </div>
+          </div>
+
+          <div style="height: 400px;">
+            <canvas id="guideChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- CHARTS ROW 2 - PAYMENT CHART (100% WIDTH) -->
+    <div class="row">
+      <div class="col-md-12">
+        <div class="card shadow-sm p-4 rounded-4 border-0 mb-4">
+          <h5 class="mb-3 fw-bold">Payment Statistics</h5>
+
+          <!-- FILTERS FOR PAYMENT CHART -->
+          <div class="row mb-3">
+            <div class="col-4">
+              <label class="fw-semibold">Select Year</label>
+              <select id="paymentYearDropdown" class="form-select">
+                <option value="">All Years</option>
+                {{#each uniquePaymentYears}}
+                <option value="{{this}}" {{#if (eq this ../currentYear)}}selected{{/if}}>{{this}}</option>
+                {{/each}}
+              </select>
+            </div>
+            <div class="col-4">
+              <label class="fw-semibold">Select Month</label>
+              <select id="paymentMonthDropdown" class="form-select">
+                <option value="">All Months</option>
+              </select>
+            </div>
+            <div class="col-4">
+              <label class="fw-semibold">Payment Status</label>
+              <select id="paymentStatusDropdown" class="form-select">
+                <option value="success" selected>Success</option>
+                <option value="pending">Pending</option>
+                <option value="failed">Failed</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row mb-4">
+            <div class="col-6">
+              <button class="btn btn-primary w-100" onclick="filterPaymentGraph()">Filter</button>
+            </div>
+            <div class="col-6">
+              <button class="btn btn-secondary w-100" onclick="resetPaymentFilters()">Reset</button>
+            </div>
+          </div>
+
+          <div style="height: 400px;">
+            <canvas id="paymentChart"></canvas>
+          </div>
+        </div>
       </div>
     </div>
-  </div>
 
+  </div>
 </main>
-
-
-
-
-
-
-
-
-
-
-<script id="yearly-data" type="application/json">
-  {{{json yearlyStats}}}
-</script>
-
-<script id="monthly-data" type="application/json">
-  {{{json monthlyStats}}}
-</script>
-
-<div class="row mt-4">
-  <div class="col-md-6">
-    <div class="chart-container" style="position: relative; height: 40vh; width: 100%;">
-      <canvas id="monthlyChart"></canvas>
-    </div>
-  </div>
-  <div class="col-md-6">
-    <div class="chart-container" style="position: relative; height: 40vh; width: 100%;">
-      <canvas id="yearlyChart"></canvas>
-    </div>
-  </div>
-</div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
-  try {
-    // ✅ Parse the JSON safely from <script> tags
-    const yearlyStats = JSON.parse(document.getElementById('yearly-data').textContent);
-    const monthlyStats = JSON.parse(document.getElementById('monthly-data').textContent);
+  const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'];
 
-    const yearlyLabels = yearlyStats.map(stat => stat.year);
-    const yearlyCounts = yearlyStats.map(stat => stat.count);
+  let userChart = null;
+  let guideChart = null;
+  let paymentChart = null;
 
-    const monthlyLabels = monthlyStats.map(stat => {
-      const date = new Date();
-      date.setMonth(stat.month - 1); // month is 1-indexed
-      return date.toLocaleString('default', { month: 'long' });
-    });
-    const monthlyCounts = monthlyStats.map(stat => stat.count);
+  // UPDATE USER CHART FUNCTION (Bar Chart)
+  function updateUserChart(chartInstance, canvasId, label, stats, year, month) {
+    let labels = [];
+    const counts = stats.map(s => s.count);
 
-    // 🔷 Monthly Line Chart
-    new Chart(document.getElementById('monthlyChart').getContext('2d'), {
-      type: 'line',
-      data: {
-        labels: monthlyLabels,
-        datasets: [{
-          label: 'Users Registered (Monthly)',
-          data: monthlyCounts,
-          fill: false,
-          borderColor: 'rgba(75, 192, 192, 1)',
-          backgroundColor: 'rgba(75, 192, 192, 0.2)',
-          tension: 0.4
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { display: true },
-          title: { display: true, text: 'Monthly User Registrations' }
-        },
-        scales: {
-          y: { beginAtZero: true, ticks: { precision: 0 } }
+    if (year && month) {
+      labels = stats.map(s => {
+        const dateStr = s.date || s.day;
+        if (!dateStr) return 'Unknown';
+        const parts = dateStr.split('-');
+        if (parts.length === 3) {
+          const day = parseInt(parts[2]);
+          const monthName = monthNames[parseInt(parts[1]) - 1];
+          return ${day} ${monthName};
         }
-      }
-    });
+        return dateStr;
+      });
+    } else if (year && !month) {
+      labels = stats.map(s => monthNames[parseInt(s.month) - 1] || Month ${s.month});
+    } else {
+      labels = stats.map(s => {
+        const monthName = monthNames[parseInt(s.month) - 1] || Month ${s.month};
+        return ${monthName} ${s.year};
+      });
+    }
 
-    // 🔷 Yearly Bar Chart
-    new Chart(document.getElementById('yearlyChart').getContext('2d'), {
+    const ctx = document.getElementById(canvasId).getContext('2d');
+    if (chartInstance) chartInstance.destroy();
+
+    return new Chart(ctx, {
       type: 'bar',
       data: {
-        labels: yearlyLabels,
+        labels,
         datasets: [{
-          label: 'Users Registered (Yearly)',
-          data: yearlyCounts,
-          backgroundColor: 'rgba(54, 162, 235, 0.6)',
-          borderColor: 'rgba(54, 162, 235, 1)',
+          label,
+          data: counts,
+          backgroundColor: "rgba(54,162,235,0.6)",
+          borderColor: "rgba(54,162,235,1)",
           borderWidth: 1
         }]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: {
-          legend: { display: true },
-          title: { display: true, text: 'Yearly User Registrations' }
-        },
         scales: {
-          y: { beginAtZero: true, ticks: { precision: 0 } }
+          y: {
+            beginAtZero: true,
+            ticks: { stepSize: 1 }
+          }
         }
       }
     });
+  }
 
+  // UPDATE GUIDE CHART FUNCTION (Line Chart)
+  function updateGuideChart(chartInstance, canvasId, label, stats, year, month) {
+    let labels = [];
+    const counts = stats.map(s => s.count);
 
-  } catch (error) {
-    console.error("Chart rendering error:", error);
+    if (year && month) {
+      labels = stats.map(s => {
+        const dateStr = s.date || s.day;
+        if (!dateStr) return 'Unknown';
+        const parts = dateStr.split('-');
+        if (parts.length === 3) {
+          const day = parseInt(parts[2]);
+          const monthName = monthNames[parseInt(parts[1]) - 1];
+          return ${day} ${monthName};
+        }
+        return dateStr;
+      });
+    } else if (year && !month) {
+      labels = stats.map(s => monthNames[parseInt(s.month) - 1] || Month ${s.month});
+    } else {
+      labels = stats.map(s => {
+        const monthName = monthNames[parseInt(s.month) - 1] || Month ${s.month};
+        return ${monthName} ${s.year};
+      });
+    }
+
+    const ctx = document.getElementById(canvasId).getContext('2d');
+    if (chartInstance) chartInstance.destroy();
+
+    return new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [{
+          label,
+          data: counts,
+          backgroundColor: "rgba(255,206,86,0.2)",
+          borderColor: "rgba(255,206,86,1)",
+          borderWidth: 2,
+          fill: true,
+          tension: 0.4,
+          pointBackgroundColor: "rgba(255,206,86,1)",
+          pointBorderColor: "#fff",
+          pointBorderWidth: 2,
+          pointRadius: 4,
+          pointHoverRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { stepSize: 1 }
+          }
+        }
+      }
+    });
+  }
+
+  // UPDATE PAYMENT CHART FUNCTION (Bar Chart with Amount)
+  function updatePaymentChart(chartInstance, canvasId, stats, year, month, status) {
+    let labels = [];
+    const amounts = stats.map(s => parseFloat(s.totalAmount || 0).toFixed(2));
+    const counts = stats.map(s => s.count);
+
+    if (year && month) {
+      labels = stats.map(s => {
+        const dateStr = s.date || s.day;
+        if (!dateStr) return 'Unknown';
+        const parts = dateStr.split('-');
+        if (parts.length === 3) {
+          const day = parseInt(parts[2]);
+          const monthName = monthNames[parseInt(parts[1]) - 1];
+          return ${day} ${monthName};
+        }
+        return dateStr;
+      });
+    } else if (year && !month) {
+      labels = stats.map(s => monthNames[parseInt(s.month) - 1] || Month ${s.month});
+    } else {
+      labels = stats.map(s => {
+        const monthName = monthNames[parseInt(s.month) - 1] || Month ${s.month};
+        return ${monthName} ${s.year};
+      });
+    }
+
+    // Color based on status
+    let bgColor, borderColor;
+    if (status === 'success') {
+      bgColor = "rgba(40,167,69,0.6)";
+      borderColor = "rgba(40,167,69,1)";
+    } else if (status === 'pending') {
+      bgColor = "rgba(255,193,7,0.6)";
+      borderColor = "rgba(255,193,7,1)";
+    } else { // failed
+      bgColor = "rgba(220,53,69,0.6)";
+      borderColor = "rgba(220,53,69,1)";
+    }
+
+    const ctx = document.getElementById(canvasId).getContext('2d');
+    if (chartInstance) chartInstance.destroy();
+
+    return new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [{
+          label: Payment Amount (${status}),
+          data: amounts,
+          backgroundColor: bgColor,
+          borderColor: borderColor,
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              callback: function(value) {
+                return '₹' + value;
+              }
+            }
+          }
+        },
+        plugins: {
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                const index = context.dataIndex;
+                return [
+                  Amount: ₹${context.parsed.y},
+                  Count: ${counts[index]} payments
+                ];
+              }
+            }
+          }
+        }
+      }
+    });
+  }
+
+  // LOAD MONTHS BASED ON YEAR (for users)
+  async function loadAvailableMonths(year) {
+    const monthDropdown = document.getElementById("monthDropdown");
+
+    if (!year) {
+      monthDropdown.innerHTML = '<option value="">All Months</option>';
+      monthDropdown.disabled = true;
+      return;
+    }
+
+    try {
+      const res = await fetch(/dashboard/available-months?year=${year});
+      const data = await res.json();
+
+      monthDropdown.innerHTML = '<option value="">All Months</option>';
+
+      if (data.months && data.months.length > 0) {
+        data.months.forEach(monthNum => {
+          const option = document.createElement('option');
+          option.value = monthNum;
+          option.textContent = monthNames[monthNum - 1];
+          monthDropdown.appendChild(option);
+        });
+        monthDropdown.disabled = false;
+      } else {
+        monthDropdown.disabled = true;
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  // LOAD MONTHS BASED ON YEAR (for guides)
+  async function loadAvailableGuideMonths(year) {
+    const monthDropdown = document.getElementById("guideMonthDropdown");
+
+    if (!year) {
+      monthDropdown.innerHTML = '<option value="">All Months</option>';
+      monthDropdown.disabled = true;
+      return;
+    }
+
+    try {
+      const res = await fetch(/dashboard/available-guide-months?year=${year});
+      const data = await res.json();
+
+      monthDropdown.innerHTML = '<option value="">All Months</option>';
+
+      if (data.months && data.months.length > 0) {
+        data.months.forEach(monthNum => {
+          const option = document.createElement('option');
+          option.value = monthNum;
+          option.textContent = monthNames[monthNum - 1];
+          monthDropdown.appendChild(option);
+        });
+        monthDropdown.disabled = false;
+      } else {
+        monthDropdown.disabled = true;
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  // LOAD MONTHS BASED ON YEAR AND STATUS (for payments)
+  async function loadAvailablePaymentMonths(year) {
+    const monthDropdown = document.getElementById("paymentMonthDropdown");
+    const status = document.getElementById("paymentStatusDropdown").value;
+
+    if (!year) {
+      monthDropdown.innerHTML = '<option value="">All Months</option>';
+      monthDropdown.disabled = true;
+      return;
+    }
+
+    try {
+      const res = await fetch(/dashboard/available-payment-months?year=${year}&status=${status});
+      const data = await res.json();
+
+      monthDropdown.innerHTML = '<option value="">All Months</option>';
+
+      if (data.months && data.months.length > 0) {
+        data.months.forEach(monthNum => {
+          const option = document.createElement('option');
+          option.value = monthNum;
+          option.textContent = monthNames[monthNum - 1];
+          monthDropdown.appendChild(option);
+        });
+        monthDropdown.disabled = false;
+      } else {
+        monthDropdown.disabled = true;
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  // YEAR CHANGE EVENT (for users)
+  document.getElementById("yearDropdown").addEventListener("change", function () {
+    loadAvailableMonths(this.value);
+    document.getElementById("monthDropdown").value = "";
+  });
+
+  // YEAR CHANGE EVENT (for guides)
+  document.getElementById("guideYearDropdown").addEventListener("change", function () {
+    loadAvailableGuideMonths(this.value);
+    document.getElementById("guideMonthDropdown").value = "";
+  });
+
+  // YEAR CHANGE EVENT (for payments)
+  document.getElementById("paymentYearDropdown").addEventListener("change", function () {
+    loadAvailablePaymentMonths(this.value);
+    document.getElementById("paymentMonthDropdown").value = "";
+  });
+
+  // STATUS CHANGE EVENT (for payments)
+  document.getElementById("paymentStatusDropdown").addEventListener("change", function () {
+    const year = document.getElementById("paymentYearDropdown").value;
+    if (year) {
+      loadAvailablePaymentMonths(year);
+    }
+    document.getElementById("paymentMonthDropdown").value = "";
+  });
+
+  // FILTER USER GRAPH
+  function filterGraph() {
+    const year = document.getElementById("yearDropdown").value;
+    const month = document.getElementById("monthDropdown").value;
+
+    fetch(/dashboard/filter-graph?year=${year}&month=${month})
+      .then(res => res.json())
+      .then(data => {
+        userChart = updateUserChart(userChart, 'userChart', 'Users Registered', data.stats, data.year, data.month);
+      })
+      .catch(err => console.error(err));
+  }
+
+  // FILTER GUIDE GRAPH
+  function filterGuideGraph() {
+    const year = document.getElementById("guideYearDropdown").value;
+    const month = document.getElementById("guideMonthDropdown").value;
+
+    fetch(/dashboard/filter-guide-graph?year=${year}&month=${month})
+      .then(res => res.json())
+      .then(data => {
+        guideChart = updateGuideChart(guideChart, 'guideChart', 'Guides Registered', data.stats, data.year, data.month);
+      })
+      .catch(err => console.error(err));
+  }
+
+  // FILTER PAYMENT GRAPH
+  function filterPaymentGraph() {
+    const year = document.getElementById("paymentYearDropdown").value;
+    const month = document.getElementById("paymentMonthDropdown").value;
+    const status = document.getElementById("paymentStatusDropdown").value;
+
+    fetch(/dashboard/filter-payment-graph?year=${year}&month=${month}&status=${status})
+      .then(res => res.json())
+      .then(data => {
+        paymentChart = updatePaymentChart(paymentChart, 'paymentChart', data.stats, data.year, data.month, data.status);
+      })
+      .catch(err => console.error(err));
+  }
+
+  // RESET USER FILTERS
+  function resetFilters() {
+    document.getElementById("yearDropdown").value = "";
+    document.getElementById("monthDropdown").value = "";
+    document.getElementById("monthDropdown").innerHTML = '<option value="">All Months</option>';
+    document.getElementById("monthDropdown").disabled = true;
+    filterGraph();
+  }
+
+  // RESET GUIDE FILTERS
+  function resetGuideFilters() {
+    document.getElementById("guideYearDropdown").value = "";
+    document.getElementById("guideMonthDropdown").value = "";
+    document.getElementById("guideMonthDropdown").innerHTML = '<option value="">All Months</option>';
+    document.getElementById("guideMonthDropdown").disabled = true;
+    filterGuideGraph();
+  }
+
+  // RESET PAYMENT FILTERS
+  function resetPaymentFilters() {
+    document.getElementById("paymentYearDropdown").value = "";
+    document.getElementById("paymentMonthDropdown").value = "";
+    document.getElementById("paymentStatusDropdown").value = "success";
+    document.getElementById("paymentMonthDropdown").innerHTML = '<option value="">All Months</option>';
+    document.getElementById("paymentMonthDropdown").disabled = true;
+    filterPaymentGraph();
+  }
+
+  // ON PAGE LOAD
+  window.onload = function () {
+    const selectedYear = document.getElementById("yearDropdown").value;
+    if (selectedYear) loadAvailableMonths(selectedYear);
+    filterGraph();
+
+    const selectedGuideYear = document.getElementById("guideYearDropdown").value;
+    if (selectedGuideYear) loadAvailableGuideMonths(selectedGuideYear);
+    filterGuideGraph();
+
+    const selectedPaymentYear = document.getElementById("paymentYearDropdown").value;
+    if (selectedPaymentYear) loadAvailablePaymentMonths(selectedPaymentYear);
+    filterPaymentGraph();
   }
 </script>
-
-
-{{> adminfooter}}
+{{> adminfooter}}

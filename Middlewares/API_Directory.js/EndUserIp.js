@@ -1,7 +1,9 @@
 // middlewares/ipMiddleware.js
+import { getTboToken } from "../../services/tboAuthService.js";
 
-export const ipMiddleware = (req, res, next) => {
+export const ipMiddleware = async (req, res, next) => {
   try {
+    const TokenId = await getTboToken();
     // Try all possible sources of client IP
     const rawIp =
       req.headers["x-forwarded-for"]?.split(",")[0]?.trim() ||
@@ -15,8 +17,7 @@ export const ipMiddleware = (req, res, next) => {
 
     // ✅ Always attach something, even if fallback
     req.body.EndUserIp = cleanIp;
-
-    console.log("🌐 IP Middleware: IP detected =>", cleanIp);
+    req.body.TokenId = TokenId;
 
     next();
   } catch (err) {

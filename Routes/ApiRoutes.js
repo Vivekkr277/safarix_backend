@@ -33,6 +33,9 @@ import {
   getUserBookingDetails,
   insertHotelCities,
   getHotelCityByCategory,
+  getFilteredCityList,
+  confirmCancellation,
+  listBlogs
 } from "../Controllers/Api_Controller.js";
 
 import { isAuthenticated } from "../Middlewares/isAuthenticated.js";
@@ -48,7 +51,7 @@ ApiRoute.post("/user/update-profile/:id", authenticateJWT, userUpdateProfile);
 ApiRoute.get("/banner/image", getAllBanners);
 ApiRoute.get("/FAQ/list", listFAQs);
 
-// ApiRoute.get('/Blog/list', listBlogs);
+ApiRoute.get('/Blog/list', listBlogs);
 
 ApiRoute.post("/send/Contactus", contactUs);
 
@@ -88,10 +91,12 @@ ApiRoute.post("/hotel/cancel-status", ipMiddleware, getHotelCancelStatus);
 
 ApiRoute.post("/insertHotelCities", insertHotelCities);
 ApiRoute.get("/getHotelCityByCategory", getHotelCityByCategory);
+ApiRoute.post("/filter/citylist", getFilteredCityList);
 // ApiRoute.post("/filtered-cities", getFilteredCities);
 // ApiRoute.get("/sync", syncCities); // fetch & save all cities from TBO API
 // ApiRoute.get("/getcitiesbyCategory", getCitiesByCategory); // get cities, optional filter by ?category=mountain
 
 ApiRoute.get("/user/booking-details/:userId", getUserBookingDetails);
+ApiRoute.post("/booking/cancel/confirm",confirmCancellation)
 
 export default ApiRoute;

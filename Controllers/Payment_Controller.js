@@ -6,39 +6,57 @@ import {
 } from "../services/cashfree-service.js";
 import { bookHotel } from "./Api_Controller.js";
 import axios from "axios";
-import { preBookHotelService, preBookBusService } from "./Api_Controller.js";
+import { preBookHotelService } from "./Api_Controller.js";
 import { callBookHotelAPI } from "./Api_Controller.js";
 import Users from "../Models/ApiModel/UserModel.js";
-
-// import { bookHotel } from "../services/bookHotel.js";
-// import { bookFlight } from "../services/bookFlight.js";
-// import { bookCab } from "../services/bookCab.js";
-// import { bookGuide } from "../services/bookGuide.js";
-// import { bookInsurance } from "../services/bookInsurance.js";
-
+import {
+  busBlock,
+  busBookInternal,
+  callBusBlock,
+  convertToBusBlockRequest,
+} from "./Bus_Controller.js";
+import { bookInsuranceInternal } from "./Insurance_Controller.js";
+// import initiateRefund from "../Utils/refundHandler.js";
 
 import { bookGuide } from "./Guide_Controller.js";
+import {
+  fetchFareQuote,
+  getFareQuote,
+  bookFlight,
+  callTBOFlightBookAPI,
+  callTBOFlightTicketAPI,
+} from "./Flight_Controller.js";
 
 export const createBookingDraft = async (req, res) => {
   try {
     const {
       userId,
       serviceType, // "hotel" | "flight" | "cab" | "guide" | "insurance"
-      serviceProviderId,
-      serviceDetails = {}, // flexible JSON
+      vendorType, // new field: "hotel" | "flight" | "cab" | "guide" | "insurance"
+      vendorId, // new field: vendor's unique id (string)
+      serviceDetails = {}, // flexible JSON for each service
       HotelRoomsDetails,
       startDate,
       endDate,
       totalAmount,
       currency = "INR",
+      vendorResponse, // optional full API response from vendor
+      insuranceSelected,
+      insurancePlan,
     } = req.body;
 
-    console.log("createBookingDraft req.body:", req.body);
+    console.log(
+      "createBookingDraft req.body:",
+      JSON.stringify(req.body),
+      null,
+      2
+    );
 
     if (!userId || !serviceType || !totalAmount) {
       return res.status(400).json({
         success: false,
-        message: "userId, serviceType and totalAmount are required",
+        message:
+          "userId, serviceType, vendorType, and totalAmount are required",
       });
     }
 
@@ -48,13 +66,17 @@ export const createBookingDraft = async (req, res) => {
       bookingId,
       userId,
       serviceType,
-      serviceProviderId: serviceProviderId || null,
-      serviceDetails, // stores different structure for each service type
-      HotelRoomsDetails,
+      vendorType,
+      vendorId: vendorId || null,
+      serviceDetails,
+      HotelRoomsDetails: HotelRoomsDetails || null,
       startDate: startDate || null,
       endDate: endDate || null,
       totalAmount,
       currency,
+      vendorResponse: vendorResponse || null,
+      insuranceSelected: insuranceSelected || false,
+      insurancePlan: insurancePlan || null, // ⬅ store JSON
       status: "pending",
     });
 
@@ -86,46 +108,59 @@ export const initiateBookingPayment = async (req, res) => {
 
     // 2️⃣ PreBook hotel if serviceType is hotel
     if (booking.serviceType === "hotel") {
-      try {
-        const prebookData = await preBookHotelService(
-          booking.serviceDetails.BookingCode
-        );
-      
-        // Optionally, store prebook response in booking
-        await bookings.update(
-          { prebookResponse: prebookData },
-          { where: { bookingId } }
-        );
-      } catch (err) {
-        console.error("PreBook failed:", err.message || err);
-        return res.status(500).json({
-          success: false,
-          message: "PreBook failed, cannot initiate payment",
-          error: err.response?.data || err.message,
-        });
-      }
+      // try {
+      //   const prebookData = await preBookHotelService(
+      //     booking.serviceDetails.BookingCode
+      //   );
+      //   // Optionally, store prebook response in booking
+      //   await bookings.update(
+      //     { prebookResponse: prebookData },
+      //     { where: { bookingId } }
+      //   );
+      // } catch (err) {
+      //   console.error("PreBook failed:", err.message || err);
+      //   return res.status(500).json({
+      //     success: false,
+      //     message: "PreBook failed, cannot initiate payment",
+      //     error: err.response?.data || err.message,
+      //   });
+      // }
     }
     //prebook bus if serviceType is bus
     else if (booking.serviceType === "bus") {
-       try {
-        const prebookData = await preBookBusService(
-          booking.serviceDetails.BookingCode
-        );
-      
-        // Optionally, store prebook response in booking
-        await bookings.update(
-          { prebookResponse: prebookData },
-          { where: { bookingId } }
-        );
-      } catch (err) {
-        console.error("PreBook failed:", err.message || err);
-        return res.status(500).json({
-          success: false,
-          message: "PreBook failed, cannot initiate payment",
-          error: err.response?.data || err.message,
-        });
-      }
+      // try {
+      //   const BlockRequest = convertToBusBlockRequest(booking.serviceDetails);
+      //   const prebookData = await callBusBlock(BlockRequest);
+      //   // Optionally, store prebook response in booking
+      //   await bookings.update(
+      //     { prebookResponse: prebookData },
+      //     { where: { bookingId } }
+      //   );
+      // } catch (err) {
+      //   console.error("PreBook failed:", err.message || err);
+      //   return res.status(500).json({
+      //     success: false,
+      //     message: "PreBook failed, cannot initiate payment",
+      //     error: err.response?.data || err.message,
+      //   });
+      // }
       // Implement pre-book logic for bus if needed
+    } else if (booking.serviceType === "flight") {
+      // try {
+      //   const prebookData = await fetchFareQuote(booking.serviceDetails);
+      //   // Optionally, store prebook response in booking
+      //   await bookings.update(
+      //     { prebookResponse: prebookData },
+      //     { where: { bookingId } }
+      //   );
+      // } catch (err) {
+      //   console.error("PreBook failed:", err.message || err);
+      //   return res.status(500).json({
+      //     success: false,
+      //     message: "PreBook failed, cannot initiate payment",
+      //     error: err.response?.data || err.message,
+      //   });
+      // }
     }
 
     const userData = await Users.findOne({ where: { id: booking.userId } });
@@ -173,21 +208,265 @@ export const initiateBookingPayment = async (req, res) => {
   }
 };
 
+// export const cashfreeWebhook = async (req, res) => {
+//   try {
+//     const raw = req.rawBody;
+//     const headers = req.headers;
+
+//     // 1️⃣ Verify Signature
+//     const ok = verifyCashfreeWebhook(headers, raw);
+//     if (!ok) {
+//       console.warn("❌ Cashfree webhook signature invalid");
+//       return res.status(401).send("Invalid signature");
+//     }
+
+//     const body = JSON.parse(raw.toString());
+//     const data = body?.data || body;
+
+//     const orderId =
+//       data?.order?.order_id ||
+//       data?.order_id ||
+//       data?.orderId ||
+//       data?.order?.orderId;
+
+//     const payment = data?.payment || {};
+//     const paymentStatus =
+//       data?.payment?.payment_status || data?.order_status || data?.status;
+
+//     // 2️⃣ Update Payments Table
+//     await payments.update(
+//       {
+//         paymentStatus: normalizeStatus(paymentStatus),
+//         transactionId: payment?.cf_payment_id || payment?.payment_id || null,
+//         paymentMethod:
+//           payment?.payment_group || payment?.payment_method || null,
+//         rawPayload: body,
+//       },
+//       { where: { cashfreeOrderId: orderId } }
+//     );
+
+//     if (normalizeStatus(paymentStatus) !== "success") {
+//       console.log("💬 Payment not success yet, ignoring vendor call");
+//       return res.status(200).send("OK");
+//     }
+
+//     // 3️⃣ Fetch Payment Info & Booking
+//     const pay = await payments.findOne({ where: { cashfreeOrderId: orderId } });
+//     if (!pay) return res.status(200).send("OK");
+
+//     const booking = await bookings.findOne({
+//       where: { bookingId: pay.bookingId },
+//     });
+
+//     if (!booking) {
+//       console.warn("⚠ Booking not found for payment");
+//       return res.status(200).send("OK");
+//     }
+
+//     // 4️⃣ Idempotency → Prevent duplicate vendor booking calls
+//     if (["confirmed", "failed"].includes(booking.status)) {
+//       console.log(
+//         "⛔ Webhook repeated. Booking already processed:",
+//         booking.status
+//       );
+//       return res.status(200).send("OK");
+//     }
+
+//     // Prevent parallel double processing
+//     if (booking.status === "processing") {
+//       console.log("⏳ Booking still processing... ignoring duplicate webhook");
+//       return res.status(200).send("OK");
+//     }
+
+//     // 5️⃣ Mark Booking as Processing BEFORE calling vendor API
+//     await bookings.update(
+//       { status: "processing" },
+//       { where: { bookingId: booking.bookingId } }
+//     );
+
+//     let vendorResp;
+
+//     // 6️⃣ VENDOR BOOKING PROCESS
+//     switch (booking.serviceType) {
+//       // -------------------- HOTEL --------------------
+//       case "hotel": {
+//         if (!booking.prebookResponse) {
+//           throw new Error("No pre-book info found for hotel");
+//         }
+
+//         const prebookData = booking.prebookResponse;
+//         const serviceDetails = booking.serviceDetails;
+//         const hotelResult = prebookData.HotelResult?.[0];
+//         const room = hotelResult?.Rooms?.[0];
+
+//         console.log("room before calling callbookhotel", room);
+
+//         const bookRequest = {
+//           EndUserIp: serviceDetails.enduserip || "127.0.0.1",
+//           BookingCode: room?.BookingCode,
+//           GuestNationality: serviceDetails.GuestNationality || "IN",
+//           IsVoucherBooking: true,
+//           NetAmount: room?.NetAmount,
+//           HotelRoomsDetails: booking.HotelRoomsDetails,
+//           IsPackageFare: prebookData.ValidationInfo?.PackageFare || false,
+//           IsPackageDetailsMandatory:
+//             prebookData.ValidationInfo?.PackageDetailsMandatory || false,
+//           ArrivalTransport: {},
+//         };
+
+//         vendorResp = await callBookHotelAPI(bookRequest);
+//         break;
+//       }
+
+//       // -------------------- FLIGHT --------------------
+//       case "flight": {
+//         vendorResp = await callTBOFlightBookAPI(booking.serviceDetails);
+
+//         // If failed first time, do NOT mark failed if already success before
+//         if (vendorResp?.Response?.ResponseStatus !== 1) {
+//           console.warn("Flight BOOK error:", vendorResp?.Response?.Error);
+//         } else {
+//           // Ticket API
+//           const ticketResp = await callTBOFlightTicketAPI({
+//             EndUserIp: booking.serviceDetails.EndUserIp,
+//             TraceId: booking.serviceDetails.TraceId,
+//             PNR: vendorResp?.Response?.Response?.PNR,
+//             BookingId: vendorResp?.Response?.Response?.BookingId,
+//           });
+
+//           vendorResp = {
+//             ...vendorResp,
+//             ticketResponse: ticketResp,
+//           };
+//         }
+
+//         break;
+//       }
+
+//       // -------------------- BUS (BLOCK → CONFIRM) --------------------
+//       case "bus": {
+//         console.log("🚌 Starting BUS BOOKING flow...");
+//         if (!booking.prebookResponse) {
+//           throw new Error("Missing prebookResponse for bus booking");
+//         }
+
+//         const block = booking.prebookResponse?.BlockResult;
+//         if (!block) {
+//           throw new Error("Invalid prebookResponse format for bus");
+//         }
+//         // PREPARE Bus Book API payload
+//         const bookRequest = {
+//           EndUserIp: booking.serviceDetails.EndUserIp || "127.0.0.1",
+//           TokenId: booking.serviceDetails.TokenId,
+//           TraceId: booking.serviceDetails.TraceId,
+//           ResultIndex: booking.serviceDetails.ResultIndex,
+//           BoardingPointId: booking.serviceDetails.BoardingPointId,
+//           DroppingPointId: booking.serviceDetails.DroppingPointId,
+//           Passenger: booking.serviceDetails.Passenger,
+//         };
+
+//         console.log("📤 Sending Bus BOOK request:", bookRequest);
+
+//         vendorResp = await busBookInternal(bookRequest);
+//         break;
+//       }
+
+//       // -------------------- GUIDE --------------------
+//       case "guide": {
+//         vendorResp = await bookGuide({
+//           guideId: booking.serviceDetails.guideId,
+//           startDate: booking.serviceDetails.startDate,
+//           endDate: booking.serviceDetails.endDate,
+//           totalAmount: booking.totalAmount,
+//           bookingId: booking.bookingId,
+//         });
+//         break;
+//       }
+
+//       default:
+//         throw new Error(`Unknown service type: ${booking.serviceType}`);
+//     }
+
+//     // 7️⃣ Detect Booking Success / Failure
+//     // const success =
+//     //   booking.serviceType === "flight"
+//     //     ? vendorResp?.Response?.ResponseStatus === 1
+//     //     : vendorResp?.BookResult?.ResponseStatus === 1 ||
+//     //       vendorResp?.status === "success";
+//     let success = false;
+
+//     if (booking.serviceType === "flight") {
+//       success = vendorResp?.Response?.ResponseStatus === 1;
+//     } else if (booking.serviceType === "bus") {
+//       success = vendorResp?.BookResult?.ResponseStatus === 1;
+//     } else {
+//       success =
+//         vendorResp?.BookResult?.ResponseStatus === 1 ||
+//         vendorResp?.status === "success";
+//     }
+
+//     if (success) {
+//       await bookings.update(
+//         {
+//           status: "confirmed",
+//           vendorResponse: vendorResp,
+//           vendorBookingId:
+//             vendorResp?.Response?.Response?.BookingId ||
+//             vendorResp?.BookResult?.BookingId ||
+//             null,
+//         },
+//         { where: { bookingId: booking.bookingId } }
+//       );
+//       console.log("🎉 Booking confirmed!");
+//       // 🔥 Call Insurance after confirming
+//       if (booking.serviceType === "flight") {
+//         await bookInsuranceInternal(booking);
+//       }
+
+//       // for later cases like hotels.bus
+//       // if (["flight", "hotel"].includes(booking.serviceType)) {
+//       //   await bookInsuranceInternal(booking);
+//       // }
+//     } else {
+//       // Only mark failed if first processing – NOT if already success
+//       await bookings.update(
+//         {
+//           status: "failed",
+//           vendorResponse: vendorResp,
+//           failureReason:
+//             vendorResp?.Response?.Error?.ErrorMessage ||
+//             vendorResp?.BookResult?.Error?.ErrorMessage ||
+//             "Unknown vendor booking failure",
+//         },
+//         { where: { bookingId: booking.bookingId } }
+//       );
+//       console.log("❌ Booking failed from vendor side");
+//     }
+
+//     return res.status(200).send("OK");
+//   } catch (err) {
+//     console.error("❌ Webhook Error:", err);
+
+//     return res.status(500).send("Server error");
+//   }
+// };
+
 export const cashfreeWebhook = async (req, res) => {
   try {
     const raw = req.rawBody;
     const headers = req.headers;
 
-    // verify signature
+    // 1️⃣ Verify signature (your existing helper)
     const ok = verifyCashfreeWebhook(headers, raw);
     if (!ok) {
-      console.warn("Webhook verification failed", { headers });
+      console.warn("❌ Cashfree webhook signature invalid");
       return res.status(401).send("Invalid signature");
     }
 
     const body = JSON.parse(raw.toString());
     const data = body?.data || body;
 
+    // Extract order id / payment fields (support multiple shapes)
     const orderId =
       data?.order?.order_id ||
       data?.order_id ||
@@ -196,9 +475,9 @@ export const cashfreeWebhook = async (req, res) => {
 
     const payment = data?.payment || {};
     const paymentStatus =
-      data?.payment?.payment_status || data?.order_status || data?.status;
+      payment?.payment_status || data?.order_status || data?.status;
 
-    // 1. update payments table
+    // 2️⃣ Update payments table with webhook payload
     await payments.update(
       {
         paymentStatus: normalizeStatus(paymentStatus),
@@ -210,114 +489,248 @@ export const cashfreeWebhook = async (req, res) => {
       { where: { cashfreeOrderId: orderId } }
     );
 
-    // 2. if success → process booking
-    if (normalizeStatus(paymentStatus) === "success") {
-      const pay = await payments.findOne({
-        where: { cashfreeOrderId: orderId },
-      });
-      if (pay) {
-        const booking = await bookings.findOne({
-          where: { bookingId: pay.bookingId },
-        });
-        console.log("booking before call book hotel api", booking);
-        if (booking) {
-          try {
-            let vendorResp;
+    // Only proceed if payment was successful
+    if (normalizeStatus(paymentStatus) !== "success") {
+      console.log("💬 Payment not successful — vendor call skipped.");
+      return res.status(200).send("OK");
+    }
 
-            switch (booking.serviceType) {
-              case "hotel":
-                if (!booking.prebookResponse) {
-                  throw new Error("No prebook info found, cannot book hotel");
-                }
+    // 3️⃣ Fetch payment + related booking
+    const pay = await payments.findOne({ where: { cashfreeOrderId: orderId } });
+    if (!pay) {
+      console.warn("⚠ Payment record not found for orderId:", orderId);
+      return res.status(200).send("OK");
+    }
 
-                const prebookData = booking.prebookResponse;
-                const serviceDetails = booking.serviceDetails;
+    const booking = await bookings.findOne({
+      where: { bookingId: pay.bookingId },
+    });
 
-                // pick first hotel result + room
-                const hotelResult = prebookData.HotelResult?.[0];
-                const room = hotelResult?.Rooms?.[0];
+    if (!booking) {
+      console.warn("⚠ Booking not found for payment bookingId:", pay.bookingId);
+      return res.status(200).send("OK");
+    }
 
-                const bookRequest = {
-                  EndUserIp: serviceDetails.enduserip || "127.0.0.1", // use from serviceDetails
-                  BookingCode: room?.BookingCode,
-                  GuestNationality: serviceDetails.GuestNationality || "IN", // fallback
-                  IsVoucherBooking: false,
-                  NetAmount: room?.NetAmount,
-                  HotelRoomsDetails: booking.HotelRoomsDetails,
-
-                  IsPackageFare:
-                    prebookData.ValidationInfo?.PackageFare || false,
-                  IsPackageDetailsMandatory:
-                    prebookData.ValidationInfo?.PackageDetailsMandatory ||
-                    false,
-                  ArrivalTransport: {},
-                };
-
-                vendorResp = await callBookHotelAPI(bookRequest);
-                break;
-              // case "flight":
-              //   vendorResp = await bookFlight(booking.serviceDetails);
-              //   break;
-              // case "cab":
-              //   vendorResp = await bookCab(booking.serviceDetails);
-              //   break;
-              case "guide":
-                vendorResp = await bookGuide({
-                  guideId: booking.serviceDetails.guideId,
-                  startDate: booking.serviceDetails.startDate,
-                  endDate: booking.serviceDetails.endDate,
-                  totalAmount: booking.totalAmount,
-                  bookingId: booking.bookingId
-                });
-                break;
-              // case "insurance":
-              //   vendorResp = await bookInsurance(booking.serviceDetails);
-              //   break;
-              default:
-                throw new Error(`Unknown service type: ${booking.serviceType}`);
-            }
-            console.log("vendorResp", vendorResp);
-
-            // success: mark booking confirmed
-            await bookings.update(
-              {
-                status: "confirmed",
-                vendorResponse: vendorResp?.data || vendorResp,
-              },
-              { where: { bookingId: booking.bookingId } }
-            );
-          } catch (err) {
-            // console.error("Vendor API booking failed:", err);
-            let vendorErrorMessage = err?.response?.data;
-
-            // If vendor sends back HTML, extract only text content
-            if (
-              typeof vendorErrorMessage === "string" &&
-              vendorErrorMessage.includes("<")
-            ) {
-              const match = vendorErrorMessage.match(
-                /The exception message is '([^']+)'/
-              );
-              vendorErrorMessage = match
-                ? match[1]
-                : "Vendor returned HTML error page";
-            }
-
-            await bookings.update(
-              {
-                status: "failed",
-                vendorResponse: vendorErrorMessage || err.message,
-              },
-              { where: { bookingId: booking.bookingId } }
-            );
-          }
-        }
+    // 4️⃣ Acquire processing lock atomically: pending -> processing
+    const [updatedCount] = await bookings.update(
+      { status: "processing" },
+      {
+        where: {
+          bookingId: booking.bookingId,
+          status: "pending", // only flip if still pending
+        },
       }
+    );
+
+    if (updatedCount === 0) {
+      // We couldn't obtain lock (someone else processed or DB already changed)
+      const latest = await bookings.findOne({
+        where: { bookingId: booking.bookingId },
+      });
+
+      if (!latest) {
+        console.warn(
+          "⚠ Booking disappeared after lock attempt:",
+          booking.bookingId
+        );
+        return res.status(200).send("OK");
+      }
+
+      // Idempotency and safety rules:
+      // - If already confirmed -> skip
+      // - If processing -> skip (another worker)
+      // - If failed -> skip (do not retry vendor booking automatically)
+      if (latest.status === "confirmed") {
+        console.log("⛔ Booking already confirmed, skipping vendor call.");
+        return res.status(200).send("OK");
+      }
+
+      if (latest.status === "processing") {
+        console.log(
+          "⏳ Booking already processing, skipping duplicate webhook."
+        );
+        return res.status(200).send("OK");
+      }
+
+      if (latest.status === "failed") {
+        console.log("⛔ Booking already failed, skipping vendor call.");
+        return res.status(200).send("OK");
+      }
+
+      // If status is something unexpected (e.g., still pending but updateCount 0) fall back to skip to be safe:
+      console.log(
+        "⚠ Lock not acquired and current status is",
+        latest.status,
+        "→ skipping to avoid race."
+      );
+      return res.status(200).send("OK");
+    }
+
+    // We have the lock and DB status is now 'processing'
+    let vendorResp;
+
+    // 5️⃣ Call appropriate vendor booking based on serviceType
+    switch (booking.serviceType) {
+      case "hotel": {
+        // if (!booking.prebookResponse) {
+        //   throw new Error("Missing pre-book info for hotel booking");
+        // }
+        console.log(
+          "booking service detials before hotel final booking",
+          JSON.stringify(booking.serviceDetails, null, 2)
+        );
+        const prebook = booking.prebookResponse;
+        const room = prebook?.HotelResult?.[0]?.Rooms?.[0];
+
+        const bookRequest = {
+          EndUserIp: booking.serviceDetails?.enduserip || "127.0.0.1",
+          BookingCode: booking.serviceDetails.BookingCode,
+          // BookingCode: room?.BookingCode,
+          GuestNationality: booking.serviceDetails?.GuestNationality || "IN",
+          IsVoucherBooking: true,
+          NetAmount: booking?.serviceDetails?.NetAmount,
+          HotelRoomsDetails: booking.HotelRoomsDetails,
+          IsPackageFare:
+            booking?.serviceDetails?.ValidationInfo?.PackageFare || false,
+          IsPackageDetailsMandatory:
+            booking?.serviceDetails?.ValidationInfo?.PackageDetailsMandatory ||
+            false,
+          // IsPackageFare: prebook?.ValidationInfo?.PackageFare || false,
+          // IsPackageDetailsMandatory:
+          //   prebook?.ValidationInfo?.PackageDetailsMandatory || false,
+          ArrivalTransport: {},
+        };
+
+        vendorResp = await callBookHotelAPI(bookRequest);
+        break;
+      }
+
+      case "flight": {
+        // send full serviceDetails (you already had this)
+        vendorResp = await callTBOFlightBookAPI(booking.serviceDetails);
+
+        // if book succeeded, also fetch ticket (keep existing behaviour)
+        if (vendorResp?.Response?.ResponseStatus === 1) {
+          const ticketResp = await callTBOFlightTicketAPI({
+            EndUserIp: booking.serviceDetails.EndUserIp,
+            TraceId: booking.serviceDetails.TraceId,
+            PNR: vendorResp?.Response?.Response?.PNR,
+            BookingId: vendorResp?.Response?.Response?.BookingId,
+          });
+          vendorResp = { ...vendorResp, ticketResponse: ticketResp };
+        }
+        break;
+      }
+
+      case "bus": {
+        // if (!booking.prebookResponse) {
+        //   throw new Error("Missing prebookResponse for bus booking");
+        // }
+
+        // send whole serviceDetails object to busBookInternal (as you requested)
+        vendorResp = await busBookInternal(booking.serviceDetails);
+        break;
+      }
+
+      case "guide": {
+        vendorResp = await bookGuide({
+          guideId: booking.serviceDetails.guideId,
+          startDate: booking.startDate,
+          endDate: booking.endDate,
+          totalAmount: booking.totalAmount,
+          bookingId: booking.bookingId,
+        });
+        break;
+      }
+
+      default:
+        throw new Error(`Unknown serviceType: ${booking.serviceType}`);
+    }
+
+    // 6️⃣ Decide success/failure (keep same detection logic)
+    let success = false;
+    if (booking.serviceType === "flight") {
+      success = vendorResp?.Response?.ResponseStatus === 1;
+    } else if (booking.serviceType === "bus") {
+      success = vendorResp?.BookResult?.ResponseStatus === 1;
+    } else if (booking.serviceType === "hotel") {
+      success = vendorResp?.BookResult?.ResponseStatus === 1;
+    } else {
+      success = vendorResp?.status === "success";
+    }
+
+    // 7️⃣ Update DB safely
+    if (success) {
+      const isFirstConfirmation = booking.status !== "confirmed";
+
+      await bookings.update(
+        {
+          status: "confirmed",
+          vendorResponse: vendorResp,
+          vendorBookingId:
+            vendorResp?.Response?.Response?.BookingId ||
+            vendorResp?.BookResult?.BookingId ||
+            vendorResp?.BookResult?.BusId ||
+            null,
+        },
+        { where: { bookingId: booking.bookingId } }
+      );
+
+      console.log("🎉 Booking confirmed:", booking.bookingId);
+      console.log(
+        "booking-serviceType object after successufl booking",
+        booking.serviceType
+      );
+      console.log(
+        "booking-insuranceSelected object after successufl booking",
+        booking.insuranceSelected
+      );
+      console.log(
+        "booking-isFirstConfirmation object after successufl booking",
+        isFirstConfirmation
+      );
+
+      // 🚀 Run insurance only once, and only if selected
+      if (
+        booking.serviceType === "flight" &&
+        booking.insuranceSelected &&
+        isFirstConfirmation
+      ) {
+        await bookInsuranceInternal(booking);
+      }
+    } else {
+      // Re-check latest booking status before marking failed:
+      const latestAfterVendor = await bookings.findOne({
+        where: { bookingId: booking.bookingId },
+      });
+
+      // If it got confirmed by some other process in the meantime, do NOT overwrite:
+      if (latestAfterVendor.status === "confirmed") {
+        console.log(
+          "⛔ Vendor returned failure but DB already confirmed. Ignoring vendor failure."
+        );
+        return res.status(200).send("OK");
+      }
+
+      // Otherwise mark failed and store vendor response for debugging
+      await bookings.update(
+        {
+          status: "failed",
+          vendorResponse: vendorResp,
+          failureReason:
+            vendorResp?.Response?.Error?.ErrorMessage ||
+            vendorResp?.BookResult?.Error?.ErrorMessage ||
+            "Vendor booking failed",
+        },
+        { where: { bookingId: booking.bookingId } }
+      );
+
+      console.log("❌ Booking failed at vendor for:", booking.bookingId);
     }
 
     return res.status(200).send("OK");
   } catch (err) {
-    console.error("webhook handler error", err);
+    console.error("❌ Webhook Error:", err);
     return res.status(500).send("Server error");
   }
 };
@@ -380,9 +793,9 @@ export const verifyOrderStatus_internal = async ({ orderId }) => {
 
   const status = normalizeStatus(
     latest.payment_status ||
-    latest.status ||
-    latest.paymentStatus ||
-    cfOrder.order_status
+      latest.status ||
+      latest.paymentStatus ||
+      cfOrder.order_status
   );
 
   await payments.update(
@@ -529,6 +942,7 @@ export const getPaymentStatus = async (req, res) => {
       include: [
         {
           model: bookings,
+          as: "paymentBooking",
           attributes: ["bookingId", "serviceType", "status"],
         },
       ],
@@ -553,6 +967,7 @@ export const getPaymentStatus = async (req, res) => {
           include: [
             {
               model: bookings,
+              as: "paymentBooking",
               attributes: ["bookingId", "serviceType", "status"],
             },
           ],
@@ -621,4 +1036,63 @@ function normalizeStatus(status) {
   }
 }
 
-//  Replace the two commented calls to thirdPartyConfirmBooking with your actual vendor confirmation call (e.g., reserve room/seat). If your vendor requires payment proof (transaction id), pass paymentId along.
+//can remvoe later
+// export const initiateRefund = async (
+//   orderId,
+//   paymentId,
+//   refundAmount,
+//   reason
+// ) => {
+//   try {
+//     const response = await axios.post(
+//       "https://api.cashfree.com/pg/orders/refunds",
+//       {
+//         order_id: orderId,
+//         reference_id: `refund_${Date.now()}`, // unique refund ID
+//         payment_id: paymentId,
+//         refund_amount: refundAmount,
+//         refund_note: reason || "Customer requested refund",
+//       },
+//       {
+//         headers: {
+//           "Content-Type": "application/json",
+//           "x-api-version": "2022-09-01",
+//           "x-client-id": process.env.CASHFREE_APP_ID,
+//           "x-client-secret": process.env.CASHFREE_SECRET_KEY,
+//         },
+//       }
+//     );
+
+//     return {
+//       success: true,
+//       data: response.data,
+//     };
+//   } catch (err) {
+//     console.error("Refund initiation failed:", err?.response?.data || err);
+//     return {
+//       success: false,
+//       message: err?.response?.data?.message || "Refund API failed",
+//       error: err?.response?.data,
+//     };
+//   }
+// };
+
+//can remove later
+export const getRefundStatus = async (orderId, referenceId) => {
+  try {
+    const response = await axios.get(
+      `https://api.cashfree.com/pg/orders/${orderId}/refunds/${referenceId}`,
+      {
+        headers: {
+          "x-api-version": "2022-09-01",
+          "x-client-id": process.env.CASHFREE_APP_ID,
+          "x-client-secret": process.env.CASHFREE_SECRET_KEY,
+        },
+      }
+    );
+
+    return response.data;
+  } catch (err) {
+    console.error("Status error:", err?.response?.data || err);
+  }
+};

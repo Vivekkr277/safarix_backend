@@ -2,12 +2,11 @@ import express, { request } from "express";
 import axios from "axios";
 import AirportModel from "../Models/ApiModel/AirportModel.js";
 import xlsx from "xlsx";
+import { getTboToken } from "../services/tboAuthService.js";
 
 // Authenticate API endpoint
 export const authenticate = async (req, res) => {
   try {
-    console.log("Authenticate req.body:", JSON.stringify(req.body, null, 2));
-
     const { ClientId, UserName, Password, EndUserIp } = req.body;
 
     // ✅ Validation
@@ -26,11 +25,6 @@ export const authenticate = async (req, res) => {
       Password,
       EndUserIp,
     };
-
-    console.log(
-      "Sending to TBO Authenticate:",
-      JSON.stringify(requestBody, null, 2)
-    );
 
     // ✅ Call TBO Authenticate API
     const response = await axios.post(
@@ -209,8 +203,7 @@ export const getFareRule = async (req, res) => {
 
 export const getFareQuote = async (req, res) => {
   try {
-    console.log("FareRule Request body:", JSON.stringify(req.body, null, 2));
-
+    console.log("FareQuote Request body:", JSON.stringify(req.body, null, 2));
     const { EndUserIp, TokenId, TraceId, ResultIndex } = req.body;
 
     // 🔹 Validation
@@ -231,7 +224,7 @@ export const getFareQuote = async (req, res) => {
     };
 
     console.log(
-      "➡️ Sending to TBO FareRule API:",
+      "Sending to TBO FareQuote API:",
       JSON.stringify(requestBody, null, 2)
     );
 
@@ -241,6 +234,7 @@ export const getFareQuote = async (req, res) => {
       requestBody,
       { headers: { "Content-Type": "application/json" } }
     );
+    console.log("resp of farequote", apiResponse.data);
 
     return res.status(200).json({
       success: true,
@@ -261,11 +255,56 @@ export const getFareQuote = async (req, res) => {
   }
 };
 
+export const fetchFareQuote = async ({ EndUserIp, TraceId, ResultIndex }) => {
+  try {
+    const TokenId = await getTboToken();
+    if (!EndUserIp || !TokenId || !TraceId || ResultIndex == null) {
+      throw new Error(
+        "Missing mandatory fields (EndUserIp, TokenId, TraceId, ResultIndex)"
+      );
+    }
+
+    const requestBody = {
+      EndUserIp: EndUserIp.trim(),
+      TokenId,
+      TraceId,
+      ResultIndex,
+    };
+
+    console.log(
+      "Sending to TBO FareQuote API:",
+      JSON.stringify(requestBody, null, 2)
+    );
+
+    const apiResponse = await axios.post(
+      "http://api.tektravels.com/BookingEngineService_Air/AirService.svc/rest/FareQuote",
+      requestBody,
+      { headers: { "Content-Type": "application/json" } }
+    );
+    console.log("response of fligh farequote", apiResponse.data);
+    return apiResponse.data;
+  } catch (error) {
+    console.error(
+      "❌ Error at fetchFareQuote():",
+      error.response?.data || error.message
+    );
+
+    // Create a normalized error with readable message
+    const errorMessage =
+      error.response?.data?.Error?.ErrorMessage ||
+      error.response?.data?.message ||
+      error.message ||
+      "FareQuote API failed";
+
+    throw new Error(errorMessage);
+  }
+};
+
 export const getSSR = async (req, res) => {
   try {
     console.log("SSR Request body:", JSON.stringify(req.body, null, 2));
-
-    const { EndUserIp, TokenId, TraceId, ResultIndex } = req.body;
+    const TokenId = await getTboToken();
+    const { EndUserIp, TraceId, ResultIndex } = req.body;
 
     if (!EndUserIp || !TokenId || !TraceId || !ResultIndex) {
       return res.status(400).json({
@@ -292,6 +331,7 @@ export const getSSR = async (req, res) => {
       requestBody,
       { headers: { "Content-Type": "application/json" } }
     );
+    console.log("resp of ssr", apiResponse.data);
 
     return res.status(200).json({
       success: true,
@@ -309,11 +349,13 @@ export const getSSR = async (req, res) => {
   }
 };
 
+//can remove this function
 export const bookFlight = async (req, res) => {
   try {
+    const TokenId = await getTboToken();
     console.log("Book Request:", JSON.stringify(req.body, null, 2));
 
-    const { EndUserIp, TokenId, TraceId, ResultIndex, Passengers } = req.body;
+    const { EndUserIp, TraceId, ResultIndex, Passengers } = req.body;
 
     // Validate mandatory fields
     if (
@@ -424,6 +466,93 @@ export const bookFlight = async (req, res) => {
   }
 };
 
+export const callTBOFlightBookAPI = async (body) => {
+  try {
+    const TokenId = await getTboToken();
+
+    const { EndUserIp, TraceId, ResultIndex, Passengers } = body;
+    console.log("body in book flighth api", body);
+    console.log(
+      "passengers before bookflightapi",
+      JSON.stringify(Passengers, null, 2)
+    );
+    // 🔹 Validation
+    if (!EndUserIp || !TraceId || !ResultIndex || !Passengers?.length) {
+      throw new Error("Missing mandatory fields in request body");
+    }
+
+    // 🔹 Build TBO request body
+    const requestBody = {
+      EndUserIp,
+      TokenId,
+      TraceId,
+      ResultIndex,
+      Passengers: Passengers.map((p) => ({
+        Title: p.Title,
+        FirstName: p.FirstName,
+        LastName: p.LastName,
+        Gender: p.Gender,
+        PaxType: p.PaxType,
+        DateOfBirth: p.DateOfBirth || null,
+        ContactNo: p.ContactNo,
+        CountryCode: p.CountryCode,
+        CellCountryCode: p.CellCountryCode,
+        Email: p.Email,
+        IsLeadPax: p.IsLeadPax,
+        Nationality: p.Nationality,
+        PassportNo: p.PassportNo,
+        PassportExpiry: p.PassportExpiry,
+        AddressLine1: p.AddressLine1,
+        Fare: p.Fare || {},
+        ...(p.Meal?.Code && { Meal: p.Meal }),
+        ...(p.Seat?.Code && { Seat: p.Seat }),
+      })),
+    };
+
+    console.log(
+      "➡️ Sending TBO Flight Book Request:",
+      JSON.stringify(requestBody, null, 2)
+    );
+
+    // 🔹 Call TBO API
+    const response = await axios.post(
+      "http://api.tektravels.com/BookingEngineService_Air/AirService.svc/rest/Book",
+      requestBody,
+      {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Basic ${Buffer.from("SAFARIX:SAFARIX@123").toString(
+            "base64"
+          )}`,
+        },
+      }
+    );
+    console.log("tbo book api respones", response.data);
+    return response.data; // success return
+  } catch (error) {
+    console.error(
+      "❌ TBO Flight Book API Error:",
+      error?.response?.data || error.message
+    );
+
+    // 🔹 Normalize error message for logging + DB storage
+    let errorMessage =
+      error?.response?.data?.Error?.ErrorMessage ||
+      error?.response?.data?.message ||
+      error.message ||
+      "TBO Book API failed";
+
+    // 🔹 If HTML error returned → extract clean text
+    if (typeof errorMessage === "string" && errorMessage.includes("<")) {
+      const match = errorMessage.match(/The exception message is '([^']+)'/);
+      errorMessage = match ? match[1] : "Vendor returned HTML error";
+    }
+
+    throw new Error(errorMessage);
+  }
+};
+
+//we can remove this function
 export const ticketFlight = async (req, res) => {
   try {
     console.log("Ticket Request body:", JSON.stringify(req.body, null, 2));
@@ -547,14 +676,68 @@ export const ticketFlight = async (req, res) => {
   }
 };
 
+export const callTBOFlightTicketAPI = async (payload) => {
+  try {
+    const TokenId = await getTboToken();
+    console.log("TBO Ticket API Payload:", JSON.stringify(payload, null, 2));
+
+    const {
+      EndUserIp,
+      TraceId,
+      IsLCC,
+      ResultIndex,
+      Passengers,
+      PNR,
+      BookingId,
+      Passport,
+      IsPriceChangeAccepted = false,
+    } = payload;
+
+    if (!EndUserIp || !TokenId || !TraceId) {
+      throw new Error("Missing mandatory: EndUserIp, TokenId, TraceId");
+    }
+
+    let requestBody = {
+      EndUserIp,
+      TokenId,
+      TraceId,
+      IsPriceChangeAccepted,
+      PNR,
+      BookingId,
+    };
+    // Call TBO Ticket API
+
+    const response = await axios.post(
+      "http://api.tektravels.com/BookingEngineService_Air/AirService.svc/rest/Ticket",
+      requestBody,
+      { headers: { "Content-Type": "application/json" } }
+    );
+
+    console.log("Ticket API Response:", JSON.stringify(response.data, null, 2));
+    return response.data;
+  } catch (error) {
+    console.error(
+      "❌ TBO Ticket API Error:",
+      error.response?.data || error.message
+    );
+
+    throw new Error(
+      error.response?.data?.Error?.ErrorMessage ||
+        error.message ||
+        "Ticket API failed"
+    );
+  }
+};
+
 export const getBookingDetails = async (req, res) => {
   try {
+    const TokenId = await getTboToken();
     console.log(
       "GetBookingDetails Request body:",
       JSON.stringify(req.body, null, 2)
     );
 
-    const { EndUserIp, TokenId, BookingId, PNR, FirstName, LastName, TraceId } =
+    const { EndUserIp, BookingId, PNR, FirstName, LastName, TraceId } =
       req.body;
 
     // Validation
@@ -641,7 +824,8 @@ export const getBookingDetails = async (req, res) => {
 
 export const releasePNR = async (req, res) => {
   try {
-    const TokenId = req.body.TokenId;
+    const TokenId = await getTboToken();
+
     const BookingId = req.body.BookingId;
     const Source = req.body.Source;
     const EndUserIp = req.clientIp || req.body.EndUserIp;
@@ -685,11 +869,12 @@ export const releasePNR = async (req, res) => {
 
 export const sendChangeRequest = async (req, res) => {
   try {
+    const TokenId = await getTboToken();
     console.log("SendChangeRequest body:", JSON.stringify(req.body, null, 2));
 
     const {
       EndUserIp,
-      TokenId,
+
       BookingId,
       RequestType,
       CancellationType,
@@ -793,7 +978,8 @@ export const sendChangeRequest = async (req, res) => {
 
 export const getChangeRequestStatus = async (req, res) => {
   try {
-    const { EndUserIp, TokenId, ChangeRequestId } = req.body;
+    const TokenId = await getTboToken();
+    const { EndUserIp, ChangeRequestId } = req.body;
 
     // validation
     if (!EndUserIp || !TokenId || !ChangeRequestId) {
@@ -815,6 +1001,7 @@ export const getChangeRequestStatus = async (req, res) => {
         headers: { "Content-Type": "application/json" },
       }
     );
+    console.log("flight change request status", resposne.data);
 
     return res.json({
       success: true,
@@ -836,8 +1023,8 @@ export const getChangeRequestStatus = async (req, res) => {
 
 export const getCancellationCharges = async (req, res) => {
   try {
-    const { EndUserIp, TokenId, RequestType, BookingId, BookingMode } =
-      req.body;
+    const TokenId = await getTboToken();
+    const { EndUserIp, RequestType, BookingId, BookingMode } = req.body;
 
     // validation
     if (!EndUserIp || !TokenId || !RequestType || !BookingId) {
