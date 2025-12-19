@@ -62,7 +62,6 @@ export const authenticate = async (req, res) => {
 
 export const searchFlights = async (req, res) => {
   try {
-    console.log("flight search Request:", JSON.stringify(req.body, null, 2));
     const {
       EndUserIp,
       TokenId,
@@ -113,11 +112,6 @@ export const searchFlights = async (req, res) => {
       Sources,
     };
 
-    console.log(
-      "Sending to TBO flight search:",
-      JSON.stringify(requestBody, null, 2)
-    );
-
     const response = await axios.post(
       "http://api.tektravels.com/BookingEngineService_Air/AirService.svc/rest/Search",
       requestBody,
@@ -148,8 +142,6 @@ export const searchFlights = async (req, res) => {
 
 export const getFareRule = async (req, res) => {
   try {
-    console.log("FareRule Request body:", JSON.stringify(req.body, null, 2));
-
     const { EndUserIp, TokenId, TraceId, ResultIndex } = req.body;
 
     //  validation
@@ -168,11 +160,6 @@ export const getFareRule = async (req, res) => {
       TraceId,
       ResultIndex,
     };
-
-    console.log(
-      "Sending to TBO FareRule API:",
-      JSON.stringify(requestBody, null, 2)
-    );
 
     // API Call
     const response = await axios.post(
@@ -203,7 +190,6 @@ export const getFareRule = async (req, res) => {
 
 export const getFareQuote = async (req, res) => {
   try {
-    console.log("FareQuote Request body:", JSON.stringify(req.body, null, 2));
     const { EndUserIp, TokenId, TraceId, ResultIndex } = req.body;
 
     // 🔹 Validation
@@ -222,11 +208,6 @@ export const getFareQuote = async (req, res) => {
       TraceId,
       ResultIndex,
     };
-
-    console.log(
-      "Sending to TBO FareQuote API:",
-      JSON.stringify(requestBody, null, 2)
-    );
 
     // 🔹 API Call
     const apiResponse = await axios.post(
@@ -302,7 +283,6 @@ export const fetchFareQuote = async ({ EndUserIp, TraceId, ResultIndex }) => {
 
 export const getSSR = async (req, res) => {
   try {
-    console.log("SSR Request body:", JSON.stringify(req.body, null, 2));
     const TokenId = await getTboToken();
     const { EndUserIp, TraceId, ResultIndex } = req.body;
 
@@ -320,11 +300,6 @@ export const getSSR = async (req, res) => {
       TraceId,
       ResultIndex,
     };
-
-    console.log(
-      "Sending to TBO SSR API:",
-      JSON.stringify(requestBody, null, 2)
-    );
 
     const apiResponse = await axios.post(
       "http://api.tektravels.com/BookingEngineService_Air/AirService.svc/rest/SSR",
@@ -353,7 +328,6 @@ export const getSSR = async (req, res) => {
 export const bookFlight = async (req, res) => {
   try {
     const TokenId = await getTboToken();
-    console.log("Book Request:", JSON.stringify(req.body, null, 2));
 
     const { EndUserIp, TraceId, ResultIndex, Passengers } = req.body;
 
@@ -432,11 +406,6 @@ export const bookFlight = async (req, res) => {
       }),
     };
 
-    console.log(
-      "Sending to TBO Book API:",
-      JSON.stringify(requestBody, null, 2)
-    );
-
     // Call TBO Book API
     const response = await axios.post(
       "http://api.tektravels.com/BookingEngineService_Air/AirService.svc/rest/Book",
@@ -508,11 +477,6 @@ export const callTBOFlightBookAPI = async (body) => {
         ...(p.Seat?.Code && { Seat: p.Seat }),
       })),
     };
-
-    console.log(
-      "➡️ Sending TBO Flight Book Request:",
-      JSON.stringify(requestBody, null, 2)
-    );
 
     // 🔹 Call TBO API
     const response = await axios.post(
@@ -679,7 +643,6 @@ export const ticketFlight = async (req, res) => {
 export const callTBOFlightTicketAPI = async (payload) => {
   try {
     const TokenId = await getTboToken();
-    console.log("TBO Ticket API Payload:", JSON.stringify(payload, null, 2));
 
     const {
       EndUserIp,

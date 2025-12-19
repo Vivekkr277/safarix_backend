@@ -26,6 +26,7 @@ import payments from "../Models/ApiModel/PaymentModel.js";
 
 import bookings from "../Models/ApiModel/BookingModel.js";
 import moment from "moment";
+import { sendMail } from "../Utils/mailer/index.js";
 
 // import nodemailer from 'nodemailer';
 
@@ -887,18 +888,18 @@ export const addguideform = async (req, res) => {
   }
 };
 
-import crypto from "crypto"; // at the top
-import nodemailer from "nodemailer";
+// import crypto from "crypto"; // at the top
+// import nodemailer from "nodemailer";
 // import your GuideModel and encrypt function here
 
 // 🔐 Generate random password
-function generateRandomPassword(length = 10) {
-  return crypto
-    .randomBytes(length)
-    .toString("base64")
-    .replace(/[^a-zA-Z0-9]/g, "")
-    .slice(0, length);
-}
+// function generateRandomPassword(length = 10) {
+//   return crypto
+//     .randomBytes(length)
+//     .toString("base64")
+//     .replace(/[^a-zA-Z0-9]/g, "")
+//     .slice(0, length);
+// }
 
 // const parseToArray = (input) => {
 //     if (!input) return null;
@@ -923,6 +924,146 @@ const parseToArray = (input) => {
   } catch (err) {
     return input.split(",").map((item) => item.trim());
   }
+};
+
+// export const addGuide = async (req, res) => {
+//   try {
+//     const {
+//       fullName,
+//       gender,
+//       emailAddress,
+//       phoneNumber,
+//       address,
+//       city,
+//       state,
+//       country,
+//       professionalSummary,
+//       workExperience,
+//       certifications,
+//       languageProficiency,
+//       education,
+//       typesOfTours,
+//       otherTourType,
+//       destinationsGuided,
+//       groupSizesManaged,
+//       historyCultureRating,
+//       navigationRating,
+//       communicationRating,
+//       problemSolvingRating,
+//       availability,
+//       preferredLocations,
+//       reference1,
+//       reference2,
+//       additionalInfo,
+//       idProofType,
+//       idProofNumber,
+//       canDrive,
+//       driverLicense,
+//       chargesPerDay,
+//     } = req.body;
+
+//     // ✅ Required field checks
+//     const missingFields = [];
+//     if (!fullName) missingFields.push("fullName");
+//     if (!gender) missingFields.push("gender");
+//     if (!emailAddress) missingFields.push("emailAddress");
+//     if (!phoneNumber) missingFields.push("phoneNumber");
+//     if (!city) missingFields.push("city");
+//     if (!state) missingFields.push("state");
+//     if (!country) missingFields.push("country");
+//     if (!chargesPerDay) missingFields.push("chargesPerDay");
+
+//     if (missingFields.length > 0) {
+//       return res.status(400).json({
+//         success: false,
+//         message: `Missing fields: ${missingFields.join(", ")}`,
+//       });
+//     }
+
+//     const password = generateRandomPassword(10); // ✅ Generate random password
+
+//     // ✅ Hash the password
+//     const encryptedPassword = await bcrypt.hash(password, 10);
+
+//     // ✅ Get profile image if uploaded
+//     const profileImage = req.file ? req.file.filename : null;
+
+//     // Save guide to database
+//     const newGuide = await GuideModel.create({
+//       fullName,
+//       gender,
+//       emailAddress,
+//       password: encryptedPassword,
+//       phoneNumber,
+//       address,
+//       city,
+//       state,
+//       country,
+//       professionalSummary,
+//       workExperience: parseToArray(workExperience),
+//       certifications: parseToArray(certifications),
+//       languageProficiency: parseToArray(languageProficiency),
+//       education: parseToArray(education),
+//       typesOfTours: parseToArray(typesOfTours),
+//       destinationsGuided: parseToArray(destinationsGuided),
+//       availability: parseToArray(availability.days),
+//       preferredLocations: parseToArray(preferredLocations),
+//       reference1: reference1,
+//       reference2: reference2,
+//       additionalInfo,
+//       idProofType,
+//       idProofNumber,
+//       profileImage,
+//       canDrive: canDrive === "true",
+//       driverLicense,
+//       groupSizesManaged,
+//       historyCultureRating,
+//       navigationRating,
+//       communicationRating,
+//       problemSolvingRating,
+//       otherTourType,
+//       chargesPerDay,
+//     });
+
+//     // Send login credentials via email
+//     const transporter = nodemailer.createTransport({
+//       service: "gmail",
+//       auth: {
+//         user: process.env.EMAIL_USER,
+//         pass: process.env.EMAIL_PASS,
+//       },
+//     });
+
+//     const mailOptions = {
+//       from: `"SafariX Support" <${process.env.EMAIL_USER}>`,
+//       to: emailAddress,
+//       subject: "Your Guide Registration is Successful",
+//       text: `Hello ${fullName},\n\nYour guide account has been created successfully.\n\nLogin Details:\nEmail: ${emailAddress}\nPassword: ${password}\n\nPlease keep this information safe.\n\nBest Regards,\nSafariX Team`,
+//     };
+
+//     await transporter.sendMail(mailOptions);
+
+//     return res.redirect("/guide/list");
+//   } catch (error) {
+//     console.error("Error adding guide:", error);
+//     return res.status(500).json({
+//       success: false,
+//       message: "Server error occurred while adding the guide.",
+//       error: error.message,
+//     });
+//   }
+// };
+
+ const generateRandomPassword = (length = 10) => {
+  const chars =
+    "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789@#$!";
+  let password = "";
+
+  for (let i = 0; i < length; i++) {
+    password += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+
+  return password;
 };
 
 export const addGuide = async (req, res) => {
@@ -961,38 +1102,38 @@ export const addGuide = async (req, res) => {
       chargesPerDay,
     } = req.body;
 
-    // ✅ Required field checks
-    const missingFields = [];
-    if (!fullName) missingFields.push("fullName");
-    if (!gender) missingFields.push("gender");
-    if (!emailAddress) missingFields.push("emailAddress");
-    if (!phoneNumber) missingFields.push("phoneNumber");
-    if (!city) missingFields.push("city");
-    if (!state) missingFields.push("state");
-    if (!country) missingFields.push("country");
-    if (!chargesPerDay) missingFields.push("chargesPerDay");
-
-    if (missingFields.length > 0) {
+    // ✅ Required checks
+    if (!fullName || !emailAddress || !phoneNumber || !city || !state || !country || !chargesPerDay) {
       return res.status(400).json({
         success: false,
-        message: `Missing fields: ${missingFields.join(", ")}`,
+        message: "Missing required fields",
       });
     }
 
-    const password = generateRandomPassword(10); // ✅ Generate random password
+    // ✅ Check if guide already exists
+    const existingGuide = await GuideModel.findOne({
+      where: { emailAddress },
+    });
 
-    // ✅ Hash the password
-    const encryptedPassword = await bcrypt.hash(password, 10);
+    if (existingGuide) {
+      return res.status(409).json({
+        success: false,
+        message: "Guide already exists with this email",
+      });
+    }
 
-    // ✅ Get profile image if uploaded
+    // 🔐 Generate & hash password (SAME AS USER LOGIC)
+    const plainPassword = generateRandomPassword(10);
+    const hashedPassword = await bcrypt.hash(plainPassword, 10);
+
     const profileImage = req.file ? req.file.filename : null;
 
-    // Save guide to database
+    // ✅ Save guide
     const newGuide = await GuideModel.create({
       fullName,
       gender,
       emailAddress,
-      password: encryptedPassword,
+      password: hashedPassword,
       phoneNumber,
       address,
       city,
@@ -1005,10 +1146,10 @@ export const addGuide = async (req, res) => {
       education: parseToArray(education),
       typesOfTours: parseToArray(typesOfTours),
       destinationsGuided: parseToArray(destinationsGuided),
-      availability: parseToArray(availability.days),
+      availability: parseToArray(availability?.days),
       preferredLocations: parseToArray(preferredLocations),
-      reference1: reference1,
-      reference2: reference2,
+      reference1,
+      reference2,
       additionalInfo,
       idProofType,
       idProofNumber,
@@ -1024,34 +1165,33 @@ export const addGuide = async (req, res) => {
       chargesPerDay,
     });
 
-    // Send login credentials via email
-    const transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS,
+    // 📧 SEND GUIDE EMAIL (USING YOUR MAIL SYSTEM)
+    await sendMail({
+      to: emailAddress,
+      subject: "Welcome to Safarix – Guide Account Created",
+      template: "guide/guideWelcome",
+      context: {
+        guideName: fullName,
+        email: emailAddress,
+        password: plainPassword,
+        loginUrl: `${process.env.FRONTEND_URL}/guide/login`,
       },
     });
 
-    const mailOptions = {
-      from: `"SafariX Support" <${process.env.EMAIL_USER}>`,
-      to: emailAddress,
-      subject: "Your Guide Registration is Successful",
-      text: `Hello ${fullName},\n\nYour guide account has been created successfully.\n\nLogin Details:\nEmail: ${emailAddress}\nPassword: ${password}\n\nPlease keep this information safe.\n\nBest Regards,\nSafariX Team`,
-    };
-
-    await transporter.sendMail(mailOptions);
-
-    return res.redirect("/guide/list");
+    return res.status(201).json({
+      success: true,
+      message: "Guide registered successfully and credentials emailed",
+    });
   } catch (error) {
-    console.error("Error adding guide:", error);
+    console.error("Add guide error:", error);
     return res.status(500).json({
       success: false,
-      message: "Server error occurred while adding the guide.",
+      message: "Server error",
       error: error.message,
     });
   }
 };
+
 
 export const getAllGuides = async (req, res) => {
   try {

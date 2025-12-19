@@ -4,9 +4,154 @@ import bookings from "../Models/ApiModel/BookingModel.js";
 import Users from "../Models/ApiModel/UserModel.js";
 import Guide from "../Models/AdminModel/GuideModel.js";
 import GuideBooking from "../Models/AdminModel/GuideBookingModel.js";
+import { encrypt, decrypt } from "../Utils/encryption.js";
+import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
 
-export const guidelogin = async (req, res) => {
-  res.send("hello guide you are login succefully");
+// export const guideLogin = async (req, res) => {
+//   try {
+//     const { email, password } = req.body;
+
+//     // ✅ Step 1: Validate Required Fields
+//     const missingFields = [];
+//     if (!email) missingFields.push("email");
+//     if (!password) missingFields.push("password");
+
+//     if (missingFields.length > 0) {
+//       return res.status(400).json({
+//         success: false,
+//         message: `Missing fields: ${missingFields.join(", ")}`,
+//       });
+//     }
+
+//     // ✅ Step 2: Fetch guide by email
+//     const guide = await Guide.findOne({ where: { emailAddress:email } });
+
+//     if (!guide) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Guide not found",
+//       });
+//     }
+
+//     const guideData = guide.get({ plain: true });
+//     const guideId = guideData.guideId;
+
+//     // ✅ Step 3: Password check
+//     let decryptedPassword;
+//     try {
+//       decryptedPassword = decrypt(guide.password);
+//     } catch (err) {
+//       console.error("Password decryption failed:", err.message);
+//       return res.status(500).json({
+//         success: false,
+//         message: "Password decryption error. Contact support.",
+//       });
+//     }
+
+//     if (password !== decryptedPassword) {
+//       return res.status(401).json({
+//         success: false,
+//         message: "Invalid password",
+//       });
+//     }
+
+//     // ✅ Step 4: Token generation
+//     const token = jwt.sign(
+//       { id: guideId, role: "guide" },
+//       process.env.ACCESS_TOKEN_SECRET,
+//       { expiresIn: "1h" }
+//     );
+
+//     const refreshToken = jwt.sign(
+//       { id: guideId, role: "guide" },
+//       process.env.REFRESH_TOKEN_SECRET,
+//       { expiresIn: "7d" }
+//     );
+
+//     // ✅ Step 5: Remove password from response
+//     const { password: pwd, ...safeGuideData } = guideData;
+
+//     // ✅ Step 6: Final response
+//     return res.status(200).json({
+//       success: true,
+//       message: "Guide login successful",
+//       token,
+//       refreshToken,
+//       user: req.session.user,
+//     });
+//   } catch (error) {
+//     console.error("Guide login error:", error);
+//     return res.status(500).json({
+//       success: false,
+//       message: "Server error",
+//       error: error.message,
+//     });
+//   }
+// };
+
+export const guideLogin = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "Email and password are required",
+      });
+    }
+
+    // ✅ Fetch guide
+    const guide = await Guide.findOne({
+      where: { emailAddress: email },
+    });
+
+    if (!guide) {
+      return res.status(404).json({
+        success: false,
+        message: "Guide not found",
+      });
+    }
+
+    // ✅ Password check (bcrypt)
+    const isValid = await bcrypt.compare(password, guide.password);
+    if (!isValid) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid password",
+      });
+    }
+
+    // ✅ Token generation
+    const token = jwt.sign(
+      { id: guide.guideId, role: "guide" },
+      process.env.ACCESS_TOKEN_SECRET,
+      { expiresIn: "1h" }
+    );
+
+    const refreshToken = jwt.sign(
+      { id: guide.guideId, role: "guide" },
+      process.env.REFRESH_TOKEN_SECRET,
+      { expiresIn: "7d" }
+    );
+
+    const { password: pwd, ...safeGuide } = guide.get({ plain: true });
+
+    return res.status(200).json({
+      success: true,
+      message: "Guide login successful",
+      token,
+      refreshToken,
+      user: safeGuide,
+    });
+  } catch (error) {
+    console.error("Guide login error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Server error",
+      error: error.message,
+    });
+  }
 };
 
 export const markGuideUnavailable = async (req, res) => {
@@ -253,8 +398,6 @@ export const rejectCareerGuide = async (req, res) => {
 
 export const bookGuide = async (booking) => {
   try {
-    console.log("Booking payload received:", booking);
-
     // 1️⃣ Validate required fields
     if (!booking.guideId || !booking.startDate || !booking.endDate) {
       throw new Error("Missing required fields: guideId, startDate, endDate");

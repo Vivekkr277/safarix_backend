@@ -16,6 +16,7 @@ import HotelCityModel from "../Models/ApiModel/HotelCityModel.js";
 import BlogModel from "../Models/AdminModel/BlogModel.js";
 // import { initiateRefund } from "./Payment_Controller.js";
 import { initiateRefund } from "../Utils/refundHandler.js";
+import Suscriber from "../Models/ApiModel/SuscriberModel.js";
 dotenv.config();
 
 import Transaction from "../Models/AdminModel/Transaction_Model.js";
@@ -40,6 +41,7 @@ import axios from "axios";
 import { getTboToken } from "../services/tboAuthService.js";
 import insurance from "../Models/ApiModel/InsuranceModel.js";
 import { cancelInsurancePolicy } from "./Insurance_Controller.js";
+import { sendMail } from "../Utils/mailer/index.js";
 
 export const registerOrLogin = async (req, res) => {
   try {
@@ -3096,4 +3098,69 @@ export const confirmCancellation = async (req, res) => {
       error,
     });
   }
+};
+
+export const userSubscribtion = async (req, res) => {
+    try {
+        const { email } = req.body;
+
+        if (!email) {
+            return res.status(400).json({
+                success: false,
+                message: "Email is required",
+            });
+        }
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid email format",
+            });
+        }
+
+        const existing = await Suscriber.findOne({ where: { email } });
+        if (existing) {
+            return res.status(409).json({
+                success: false,
+                message: "Email already subscribed",
+            });
+        }
+
+        const subscribe = await Suscriber.create({ email });
+
+        const transporter = nodemailer.createTransport({
+            service: "gmail",
+            auth: {
+                user: process.env.EMAIL_USER,
+                pass: process.env.EMAIL_PASS,
+            },
+        });
+
+        const mailOptions = {
+            from: process.env.EMAIL_USER,
+            to: email,
+            subject: "Thank you for subscribing!",
+            html: `
+        <h2>Thank you for subscribing!</h2>
+        <p>Hello,</p>
+        <p>We appreciate your interest. You will now receive updates from us.</p>
+        <p>– <strong>Safari X</strong></p>
+      `,
+        };
+
+        await transporter.sendMail(mailOptions);
+
+        res.status(201).json({
+            success: true,
+            message: "Subscribed successfully",
+            data: subscribe,
+        });
+    } catch (error) {
+        console.error("Subscription error:", error);
+        res.status(500).json({
+            success: false,
+            message: "Something went wrong",
+        });
+    }
 };

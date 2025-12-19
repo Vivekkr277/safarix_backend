@@ -1,0 +1,54 @@
+<p>Hello {{userName}},</p>
+
+<p>
+  ✅ <strong>Your payment has been received successfully!</strong>
+</p>
+
+<p>
+  Thank you for making a payment on <b>Safarix</b>.
+  Your booking is now being processed and will be confirmed shortly.
+</p>
+
+<hr />
+
+<p><strong>💳 Payment Details</strong></p>
+
+<table width="100%" cellpadding="6" cellspacing="0">
+  <tr>
+    <td><b>Booking ID</b></td>
+    <td>{{bookingId}}</td>
+  </tr>
+  <tr>
+    <td><b>Service Type</b></td>
+    <td>{{serviceType}}</td>
+  </tr>
+  <tr>
+    <td><b>Amount Paid</b></td>
+    <td>₹{{amount}}</td>
+  </tr>
+  <tr>
+    <td><b>Payment ID</b></td>
+    <td>{{paymentId}}</td>
+  </tr>
+  <tr>
+    <td><b>Payment Status</b></td>
+    <td style="color: green;"><b>{{status}}</b></td>
+  </tr>
+</table>
+
+<p>
+  You will receive another email once your booking is fully confirmed.
+</p>
+
+<a href="{{bookingUrl}}" class="btn">
+  View Booking
+</a>
+
+<p style="margin-top: 20px;">
+  If you face any issue or need support, please contact us.
+</p>
+
+<p>
+  Thank you for choosing Safarix 🙏<br />
+  <strong>Team Safarix</strong>
+</p>

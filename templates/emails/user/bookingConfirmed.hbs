@@ -1,0 +1,54 @@
+<p>Hello {{userName}},</p>
+
+<p>
+  🎉
+  <strong>Your booking has been successfully confirmed!</strong>
+</p>
+
+<p>
+  We are happy to inform you that your
+  <b>{{serviceType}}</b>
+  booking with
+  <b>Safarix</b>
+  is now confirmed. Below are your booking details:
+</p>
+
+<hr />
+
+<p><strong>📌 Booking Details</strong></p>
+
+<table width="100%" cellpadding="6" cellspacing="0">
+  <tr>
+    <td><b>Booking ID</b></td>
+    <td>{{bookingId}}</td>
+  </tr>
+  <tr>
+    <td><b>Service Type</b></td>
+    <td>{{serviceType}}</td>
+  </tr>
+  <tr>
+    <td><b>Travel / Service Date</b></td>
+    <td>{{travelDate}}</td>
+  </tr>
+  <tr>
+    <td><b>Status</b></td>
+    <td style="color: green;"><b>Confirmed</b></td>
+  </tr>
+</table>
+
+<p>
+  Your ticket / booking document is attached with this email.
+</p>
+
+<a href="{{bookingUrl}}" class="btn">
+  View / Download Booking
+</a>
+
+<p style="margin-top: 20px;">
+  If you need any help, feel free to contact our support team.
+</p>
+
+<p>
+  Have a safe and pleasant journey ✈️<br />
+  <strong>Team Safarix</strong>
+</p>

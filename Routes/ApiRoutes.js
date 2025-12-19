@@ -1,5 +1,7 @@
 import express from "express";
 const ApiRoute = express.Router();
+// import sendEmail from "../services/emailService.js";
+import { sendMail } from "../Utils/mailer/index.js";
 
 import {
   registerOrLogin,
@@ -35,7 +37,8 @@ import {
   getHotelCityByCategory,
   getFilteredCityList,
   confirmCancellation,
-  listBlogs
+  listBlogs,
+  userSubscribtion,
 } from "../Controllers/Api_Controller.js";
 
 import { isAuthenticated } from "../Middlewares/isAuthenticated.js";
@@ -51,7 +54,7 @@ ApiRoute.post("/user/update-profile/:id", authenticateJWT, userUpdateProfile);
 ApiRoute.get("/banner/image", getAllBanners);
 ApiRoute.get("/FAQ/list", listFAQs);
 
-ApiRoute.get('/Blog/list', listBlogs);
+ApiRoute.get("/Blog/list", listBlogs);
 
 ApiRoute.post("/send/Contactus", contactUs);
 
@@ -97,6 +100,8 @@ ApiRoute.post("/filter/citylist", getFilteredCityList);
 // ApiRoute.get("/getcitiesbyCategory", getCitiesByCategory); // get cities, optional filter by ?category=mountain
 
 ApiRoute.get("/user/booking-details/:userId", getUserBookingDetails);
-ApiRoute.post("/booking/cancel/confirm",confirmCancellation)
+ApiRoute.post("/booking/cancel/confirm", confirmCancellation);
+
+ApiRoute.post('/news/later', userSubscribtion);
 
 export default ApiRoute;

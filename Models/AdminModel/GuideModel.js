@@ -33,8 +33,7 @@ const Guide = sequelize.define(
     },
     chargesPerDay: {
       type: DataTypes.FLOAT,
-      allowNull: false,
-   
+      allowNull: false, 
     },
 
     // Keep password

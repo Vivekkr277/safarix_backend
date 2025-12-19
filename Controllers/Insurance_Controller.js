@@ -159,8 +159,6 @@ export const searchInsurance = async (req, res) => {
     // Extract only the data we need
     const apiResponse = axiosResponse.data;
 
-    
-
     // Log safely
     console.log("Insurance API Response:", {
       status: axiosResponse.status,
@@ -312,13 +310,21 @@ export const bookInsuranceInternal = async (booking) => {
       console.log("➡ Insurance not selected — skipping...");
       return null;
     }
+    console.log(
+      "booking body in book insurance",
+      JSON.stringify(booking, null, 2)
+    );
 
-    const paxList = booking.serviceDetails?.Passengers || [];
+    // const paxList = booking.serviceDetails?.Passengers || [];
+    const paxList = (booking.serviceDetails?.Passengers || []).filter(
+      (p) => p.PaxType !== 3
+    ); // ❌ remove infants
 
     const insurancePayload = {
       EndUserIp: booking.serviceDetails.EndUserIp,
       TokenId,
-      TraceId: booking.serviceDetails?.InsuranceData?.TraceId,
+      TraceId: booking.serviceDetails?.InsuranceData?.insuranceTraceid,
+      // TraceId: booking.serviceDetails?.InsuranceData?.TraceId,
       GenerateInsurancePolicy: true,
       ResultIndex:
         booking.serviceDetails?.InsuranceData?.ResultIndex ||
@@ -349,6 +355,11 @@ export const bookInsuranceInternal = async (booking) => {
       })),
     };
 
+    console.log(
+      "insurance booking payload",
+      JSON.stringify(insurancePayload, null, 2)
+    );
+
     const response = await axios.post(
       "https://InsuranceBE.tektravels.com/InsuranceService.svc/rest/Book",
       insurancePayload,
@@ -357,6 +368,7 @@ export const bookInsuranceInternal = async (booking) => {
 
     const resp = response.data;
     const status = resp?.Response?.ResponseStatus ?? 0;
+    console.log("API resp of insurance booking", JSON.stringify(resp, null, 2));
 
     await insurance.create({
       bookingId: booking.bookingId,

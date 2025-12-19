@@ -25,6 +25,8 @@ import moment from "moment";
 // import couponCleanup from "./Utils/couponCleanup.js";
 import "./Utils/couponCleanup.js";
 
+import { sendMail } from "./Utils/mailer/index.js";
+
 const require = createRequire(import.meta.url);
 const MySQLStore = require("express-mysql-session")(session);
 
@@ -234,6 +236,8 @@ app.use("/insurance", InsurenceRoute);
 app.use("/bus", BusRoutes);
 app.use("/transfer", TransferRoutes);
 // app.use('/weather', weatherRoutes);
+
+
 
 //Server Boot
 const PORT = process.env.PORT || 2625;
